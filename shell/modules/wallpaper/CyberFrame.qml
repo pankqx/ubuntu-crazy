@@ -55,7 +55,7 @@ Item {
     }
     Txt {
         x: 30; y: root.height - 40
-        text: root.label + "  //  " + Theme.n.name.toUpperCase() + "  //  " + Time.hhmm
+        text: root.label + "  //  " + Theme.n.name.toUpperCase() + (root.animated ? "  //  " + Time.hhmm : "")
         numeric: true
         font.pixelSize: 11
         color: Theme.alpha(Theme.hero, 0.55)
