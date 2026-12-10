@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import qs.config
 
 // A single Bauhaus primitive: circle · square · triangle · semicircle ·
-// quarter · diamond. Used for workspaces, wallpaper art, the mascot, tiles...
+// quarter · wedge · diamond. Used for workspaces, wallpaper art, the mascot, tiles...
 Item {
     id: root
 
@@ -49,6 +49,8 @@ Item {
                         return `M ${s} ${h - s} A ${w / 2 - s} ${h - 2 * s} 0 0 1 ${w - s} ${h - s} Z`
                     case "quarter":
                         return `M ${s} ${h - s} L ${s} ${s} A ${w - 2 * s} ${h - 2 * s} 0 0 1 ${w - s} ${h - s} Z`
+                    case "wedge":
+                        return `M ${s} ${s} L ${w - s} ${h - s} L ${s} ${h - s} Z`
                     case "diamond":
                         return `M ${w / 2} ${s} L ${w - s} ${h / 2} L ${w / 2} ${h - s} L ${s} ${h / 2} Z`
                     default:
