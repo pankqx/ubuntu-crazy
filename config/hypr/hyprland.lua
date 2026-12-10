@@ -224,6 +224,8 @@ hl.bind(M .. " + ESCAPE",           roamsa("power"),    { description = "Power m
 hl.bind(M .. " + L",                roamsa("lock"),     { description = "Lock" })
 hl.bind("CTRL + SHIFT + ESCAPE",    roamsa("pulse"),    { description = "Roamsa Pulse (task manager)" })
 hl.bind(M .. " + I",                roamsa("studio"),   { description = "Roamsa Studio (settings)" })
+hl.bind(M .. " + X",                roamsa("sentinel"), { description = "Sentinel AI console" })
+hl.bind(M .. " + H",                roamsa("hud"),      { description = "Show / hide the OVERCLOCK HUD" })
 hl.bind(M .. " + W",                roamsa("shuffle"),  { description = "Shuffle wallpaper art" })
 hl.bind(M .. " + SHIFT + D",        roamsa("dark"),     { description = "Day / night" })
 

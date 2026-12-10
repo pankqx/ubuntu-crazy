@@ -4,8 +4,9 @@ import Quickshell.Wayland
 import qs.config
 
 // The clock card + Roo, sitting on the wallpaper (below your windows).
+// Bauhaus only: OVERCLOCK shows the full HUD (modules/hud) instead.
 Variants {
-    model: Settings.showWidgets ? Quickshell.screens.slice(0, 1) : []
+    model: Settings.showWidgets && !Theme.cyber ? Quickshell.screens.slice(0, 1) : []
 
     PanelWindow {
         required property var modelData

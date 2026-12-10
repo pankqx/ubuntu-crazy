@@ -26,7 +26,7 @@ Item {
         anchors.fill: parent
         visible: root.framed
         color: Theme.surfaceSunk
-        border.color: Theme.outline
+        border.color: Theme.cyber ? Theme.line : Theme.outline
         border.width: Theme.stroke
     }
 
@@ -40,7 +40,7 @@ Item {
             c.reset()
             const w = width, h = height
             // faint grid
-            c.strokeStyle = Theme.alpha(Theme.ink, 0.08)
+            c.strokeStyle = Theme.cyber ? Theme.line : Theme.alpha(Theme.ink, 0.08)
             c.lineWidth = 1
             for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(0, h * i / 4); c.lineTo(w, h * i / 4); c.stroke() }
 
@@ -68,11 +68,26 @@ Item {
                 }
                 c.lineTo(w, h)
                 c.closePath()
-                c.fillStyle = Theme.alpha(root.color, 0.85)
-                c.fill()
-                c.strokeStyle = Theme.outline
-                c.lineWidth = 2
-                c.stroke()
+                if (Theme.cyber) {
+                    // neon: a fading glass fill under a bright edge
+                    const g = c.createLinearGradient(0, 0, 0, h)
+                    g.addColorStop(0, Theme.alpha(root.color, 0.42))
+                    g.addColorStop(1, Theme.alpha(root.color, 0.03))
+                    c.fillStyle = g
+                    c.fill()
+                    c.strokeStyle = Theme.alpha(root.color, 0.25)
+                    c.lineWidth = 5
+                    c.stroke()
+                    c.strokeStyle = root.color
+                    c.lineWidth = 1.5
+                    c.stroke()
+                } else {
+                    c.fillStyle = Theme.alpha(root.color, 0.85)
+                    c.fill()
+                    c.strokeStyle = Theme.outline
+                    c.lineWidth = 2
+                    c.stroke()
+                }
             }
             const v2 = root.values2 || []
             if (v2.length > 1) {
@@ -84,7 +99,7 @@ Item {
                     if (i === 0) c.moveTo(x, y); else c.lineTo(x, y)
                 }
                 c.strokeStyle = root.color2
-                c.lineWidth = 3
+                c.lineWidth = Theme.cyber ? 1.5 : 3
                 c.stroke()
             }
         }

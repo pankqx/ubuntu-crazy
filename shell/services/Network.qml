@@ -15,6 +15,8 @@ Singleton {
     property real strength: 0             // 0..1 (wifi only)
     property var networks: []             // [{ ssid, signal, secure, active }]
     property bool scanning: false
+    property string ip: ""                // first global IPv4 address
+    property string iface: ""
 
     function refresh() { status.running = true }
     function toggleWifi() {
@@ -34,13 +36,15 @@ Singleton {
 
     Process {
         id: status
-        command: ["sh", "-c", "nmcli -t -f WIFI g; nmcli -t -f TYPE,STATE,CONNECTION device; nmcli -t -f IN-USE,SIGNAL,SSID device wifi list --rescan no"]
+        command: ["sh", "-c", "nmcli -t -f WIFI g; nmcli -t -f TYPE,STATE,CONNECTION device; nmcli -t -f IN-USE,SIGNAL,SSID device wifi list --rescan no; ip -4 -o addr show scope global | awk '{print \"@ip:\" $2 \":\" $4}' | head -1"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.trim().split("\n")
                 root.wifiEnabled = lines[0] === "enabled"
                 let kind = "none", name = "", strength = 0
+                let ip = "", iface = ""
                 for (const l of lines.slice(1)) {
+                    if (l.startsWith("@ip:")) { const q = l.split(":"); iface = q[1]; ip = (q[2] || "").split("/")[0]; continue }
                     const p = l.split(":")
                     if (p[0] === "ethernet" && p[1] === "connected") { kind = "ethernet"; name = p.slice(2).join(":") }
                     else if (p[0] === "wifi" && p[1] === "connected" && kind !== "ethernet") { kind = "wifi"; name = p.slice(2).join(":") }
@@ -49,6 +53,8 @@ Singleton {
                 root.kind = kind
                 root.name = name
                 root.strength = strength
+                root.ip = ip
+                root.iface = iface
                 root.connected = kind !== "none"
             }
         }

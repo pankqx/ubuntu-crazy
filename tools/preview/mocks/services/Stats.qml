@@ -33,6 +33,7 @@ QtObject {
     property var txHistory: wave(60, 0.2, 0.1, 5, 4)
     property var ioHistory: wave(60, 0.3, 0.2, 2, 5)
     property bool wantProcs: false
+    property bool hudProcs: false
     property int procCount: 287
     property var procs: [
         { pid: 4121, name: "code", user: "pank", mine: true, cpu: 0.124, mem: 0.061, rss: 1.02e9, threads: 38, state: "S", cmd: "/usr/share/code/code --type=renderer" },

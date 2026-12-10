@@ -36,7 +36,8 @@ Singleton {
     readonly property real gpu: dgpu && dgpu.awake ? (dgpu.util ?? 0) : (igpu ? (igpu.util ?? 0) : 0)
 
     // process list (only while wanted)
-    property bool wantProcs: false
+    property bool wantProcs: false      // Pulse is open
+    property bool hudProcs: false       // the OVERCLOCK desktop HUD shows a top-5
     property var procs: []
     property int procCount: 0
 
@@ -82,7 +83,7 @@ Singleton {
 
     Process {
         id: procStream
-        running: root.wantProcs
+        running: root.wantProcs || root.hudProcs
         command: ["python3", Quickshell.shellDir + "/scripts/pulse.py", "procs"]
         stdout: SplitParser {
             onRead: line => {

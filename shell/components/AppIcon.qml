@@ -33,17 +33,17 @@ Item {
         Geo {
             id: mono
             anchors.fill: parent
-            kind: Theme.shapeFor(root.hue + 1)
-            fill: Theme.accent(root.hue)
-            stroke: Theme.outline
-            strokeWidth: 2
+            kind: Theme.cyber ? "hex" : Theme.shapeFor(root.hue + 1)
+            fill: Theme.cyber ? Theme.alpha(Theme.accent(root.hue), 0.14) : Theme.accent(root.hue)
+            stroke: Theme.cyber ? Theme.accent(root.hue) : Theme.outline
+            strokeWidth: Theme.cyber ? 1.5 : 2
         }
         Txt {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: mono.kind === "triangle" ? root.size * 0.12 : 0
             text: (root.fallbackName || "?").charAt(0).toUpperCase()
-            color: Theme.onColor(Theme.accent(root.hue))
-            weight: Font.Black
+            color: Theme.cyber ? Theme.accent(root.hue) : Theme.onColor(Theme.accent(root.hue))
+            weight: Theme.cyber ? Font.Bold : Font.Black
             font.pixelSize: root.size * 0.46
         }
     }

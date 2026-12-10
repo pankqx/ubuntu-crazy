@@ -71,8 +71,21 @@ Item {
                         Behavior on y { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutBack; easing.overshoot: Theme.bounce * 1.5 } }
                         Behavior on scale { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutBack; easing.overshoot: Theme.bounce * 1.5 } }
 
+                        // OVERCLOCK: a dark cut-corner socket that lights up
+                        ChamferRect {
+                            visible: Theme.cyber
+                            anchors.fill: parent
+                            cut: 10
+                            brackets: slot.focused
+                            scanlines: false
+                            glow: slot.pull > 0.5 || slot.focused
+                            hot: slot.pull > 0.6 || slot.focused
+                            fill: slot.focused ? Theme.alpha(Theme.hero, 0.18) : Theme.alpha(Theme.bg, 0.7)
+                            stroke: Theme.alpha(Theme.hero, 0.35)
+                        }
                         // the coloured tile behind the icon
                         Geo {
+                            visible: !Theme.cyber
                             anchors.fill: parent
                             kind: slot.index % 3 === 1 ? "circle" : "square"
                             fill: slot.focused ? Theme.hero : (slot.pull > 0.6 ? Theme.accent(slot.index) : Theme.surfaceAlt)
@@ -104,8 +117,8 @@ Item {
                         anchors.top: parent.bottom
                         anchors.topMargin: 5
                         width: slot.focused ? 22 : 7
-                        height: 5
-                        color: slot.focused ? Theme.hero : Theme.ink
+                        height: Theme.cyber ? 3 : 5
+                        color: slot.focused ? Theme.hero : Theme.cyber ? Theme.alpha(Theme.hero, 0.6) : Theme.ink
                         Behavior on width { NumberAnimation { duration: Theme.med; easing.type: Easing.OutBack } }
                     }
 
@@ -116,12 +129,14 @@ Item {
                         y: -48
                         width: tagText.implicitWidth + 16
                         height: 24
-                        color: Theme.ink
+                        color: Theme.cyber ? Theme.bg : Theme.ink
+                        border.color: Theme.cyber ? Theme.hero : "transparent"
+                        border.width: Theme.cyber ? 1 : 0
                         Txt {
                             id: tagText
                             anchors.centerIn: parent
-                            text: slot.modelData.name
-                            color: Theme.bg
+                            text: Theme.cyber ? slot.modelData.name.toUpperCase() : slot.modelData.name
+                            color: Theme.cyber ? Theme.hero : Theme.bg
                             font.pixelSize: Theme.size.sm
                             weight: Font.DemiBold
                         }
@@ -150,10 +165,22 @@ Item {
             }
 
             // divider + launcher button
-            Rectangle { width: 3; height: root.tile; color: Theme.outline }
+            Rectangle { width: Theme.cyber ? 1 : 3; height: root.tile; color: Theme.outline }
             Item {
                 width: root.tile; height: root.tile
                 Geo {
+                    visible: Theme.cyber
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    kind: "hex"
+                    fill: Panels.isOpen("launcher") ? Theme.hero : Theme.alpha(Theme.hero, 0.1)
+                    stroke: Theme.hero
+                    strokeWidth: 1.5
+                    rotation: Panels.isOpen("launcher") ? 90 : 0
+                    Behavior on rotation { NumberAnimation { duration: Theme.med; easing.type: Easing.OutCubic } }
+                }
+                Geo {
+                    visible: !Theme.cyber
                     anchors.fill: parent
                     kind: "diamond"
                     fill: Panels.isOpen("launcher") ? Theme.red : Theme.yellow
@@ -162,7 +189,7 @@ Item {
                     rotation: Panels.isOpen("launcher") ? 45 : 0
                     Behavior on rotation { NumberAnimation { duration: Theme.med; easing.type: Easing.OutBack; easing.overshoot: 3 } }
                 }
-                Glyph { anchors.centerIn: parent; name: "apps"; size: 24; accent: Theme.blue }
+                Glyph { anchors.centerIn: parent; name: "apps"; size: 24; accent: Theme.cyber ? Theme.p.c2 : Theme.blue; color: Theme.cyber && Panels.isOpen("launcher") ? Theme.bg : Theme.ink }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Panels.toggle("launcher") }
             }
         }

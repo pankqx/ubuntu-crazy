@@ -19,12 +19,43 @@ Row {
             required property int index
             readonly property bool focused: modelData.focused
             readonly property color tone: Theme.accent(modelData.id - 1)
-            width: focused ? 40 : 26
+            width: Theme.cyber ? (focused ? 52 : 30) : (focused ? 40 : 26)
             height: 34
             Behavior on width { NumberAnimation { duration: Theme.med; easing.type: Easing.OutBack; easing.overshoot: Theme.bounce } }
 
+            // OVERCLOCK: hex-numbered tags  ▸01  02  03
+            Item {
+                visible: Theme.cyber
+                anchors.fill: parent
+                anchors.topMargin: 5; anchors.bottomMargin: 5
+                ChamferRect {
+                    anchors.fill: parent
+                    cut: 6
+                    brackets: false
+                    scanlines: false
+                    glow: slot.focused
+                    fill: slot.focused ? Theme.hero : slot.modelData.occupied ? Theme.alpha(Theme.hero, 0.12) : "transparent"
+                    stroke: slot.focused ? Theme.hero : slot.modelData.occupied ? Theme.alpha(Theme.hero, 0.5) : Theme.alpha(Theme.hero, 0.2)
+                }
+                Txt {
+                    anchors.centerIn: parent
+                    text: (slot.focused ? "▸" : "") + String(slot.modelData.id).padStart(2, "0")
+                    numeric: true
+                    font.pixelSize: 12
+                    weight: Font.Bold
+                    color: slot.focused ? Theme.bg : slot.modelData.occupied ? Theme.hero : Theme.inkFaint
+                }
+                SequentialAnimation on opacity {
+                    running: slot.modelData.urgent && !slot.focused
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 0.2; duration: 250 }
+                    NumberAnimation { to: 1; duration: 250 }
+                }
+            }
+
             Geo {
                 id: shape
+                visible: !Theme.cyber
                 anchors.centerIn: parent
                 kind: Theme.shapeFor(slot.modelData.id - 1)
                 width: slot.focused ? 26 : (slot.modelData.occupied ? 15 : 13)
@@ -52,7 +83,7 @@ Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 spacing: 2
-                visible: slot.focused
+                visible: slot.focused && !Theme.cyber
                 Repeater {
                     model: Math.min(4, slot.modelData.windows)
                     Rectangle { width: 4; height: 4; color: Theme.ink }

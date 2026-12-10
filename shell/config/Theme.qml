@@ -84,7 +84,7 @@ Singleton {
     readonly property color brightest: [p.c1, p.c2, p.c3, p.c4].reduce((a, b) => luma(b) > luma(a) ? b : a)
     function alpha(c, a) { const q = Qt.color(c); return Qt.rgba(q.r, q.g, q.b, a) }
 
-    readonly property color ok:     fourth
+    readonly property color ok:     cyber ? p.c1 : fourth   // OVERCLOCK: "fine" is the main neon
     readonly property color warn:   yellow
     readonly property color danger: cyber ? p.c4 : red
 

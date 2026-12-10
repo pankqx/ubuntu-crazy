@@ -1,7 +1,7 @@
 //@ pragma UseQApplication
 //@ pragma AppId roamsa
 // ╭──────────────────────────────────────────────────────────────────────────╮
-// │  ■ ● ▲  ROAMSA — Bauhaus Play desktop shell                              │
+// │  ROAMSA desktop shell — OVERCLOCK (neon) and Bauhaus Play skins          │
 // │  designed & built by K S Pankaj · github.com/pankqx/ubuntu-crazy         │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 import QtQuick
@@ -21,10 +21,13 @@ import qs.modules.power
 import qs.modules.lock
 import qs.modules.pulse
 import qs.modules.studio
+import qs.modules.hud
+import qs.modules.sentinel
 
 ShellRoot {
     Wallpaper {}
     DesktopWidgets {}
+    Hud {}
     Bar {}
     Dock {}
     Notifications {}
@@ -35,6 +38,7 @@ ShellRoot {
     Lock {}
     Pulse {}
     Studio {}
+    SentinelConsole {}
     Ipc {}
 
     // wake the services that must run from the start
@@ -43,5 +47,6 @@ ShellRoot {
         Notifs.count            // become the notification daemon
         Stats.cpu               // start the vitals stream for the bar
         Sounds.lastOpen         // little UI sounds
+        Ai.enabled              // Sentinel: brain status, ops feed, briefing
     }
 }

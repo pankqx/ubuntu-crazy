@@ -20,9 +20,20 @@ Item {
             text: Time.hh
             weight: Font.Bold
             font.pixelSize: 22
+            color: Theme.cyber ? Theme.hero : Theme.ink
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        Txt {
+            visible: Theme.cyber
+            text: ":"
+            weight: Font.Bold
+            font.pixelSize: 22
+            color: Theme.hero
+            opacity: Time.seconds % 2 ? 0.3 : 1
             anchors.verticalCenter: parent.verticalCenter
         }
         Column {
+            visible: !Theme.cyber
             spacing: 4
             anchors.verticalCenter: parent.verticalCenter
             Repeater {
@@ -39,7 +50,19 @@ Item {
             text: Time.mm
             weight: Font.Bold
             font.pixelSize: 22
+            color: Theme.cyber ? Theme.hero : Theme.ink
             anchors.verticalCenter: parent.verticalCenter
+        }
+        // OVERCLOCK shows seconds
+        Txt {
+            visible: Theme.cyber
+            text: String(Time.seconds).padStart(2, "0")
+            numeric: true
+            weight: Font.Bold
+            font.pixelSize: 13
+            color: Theme.ink
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 3
         }
         Txt {
             visible: Time.ampm !== ""
@@ -50,7 +73,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 3
         }
-        Rectangle { width: 3; height: 22; color: Theme.outline; anchors.verticalCenter: parent.verticalCenter }
+        Rectangle { width: Theme.cyber ? 1 : 3; height: 22; color: Theme.outline; anchors.verticalCenter: parent.verticalCenter }
         Txt {
             text: Time.shortDate
             caps: true

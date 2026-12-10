@@ -13,7 +13,24 @@ Item {
 
     readonly property bool hot: mouse.containsMouse || open
 
+    // OVERCLOCK mark: a hex with a core that spins up on hover
+    Item {
+        visible: Theme.cyber
+        anchors.centerIn: parent
+        width: 30; height: 26
+        Geo { anchors.fill: parent; kind: "hex"; fill: root.hot ? Theme.alpha(Theme.hero, 0.2) : "transparent"; stroke: Theme.hero; strokeWidth: 1.5 }
+        Geo {
+            anchors.centerIn: parent
+            width: 12; height: 10
+            kind: "hex"
+            fill: Theme.hero
+            rotation: root.hot ? 180 : 0
+            Behavior on rotation { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
+        }
+    }
+
     Row {
+        visible: !Theme.cyber
         anchors.centerIn: parent
         spacing: 3
         Repeater {
