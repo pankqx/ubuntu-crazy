@@ -11,25 +11,37 @@ Island {
     signal dismissed()
 
     readonly property int urgency: n ? (n.urgency ?? 1) : 1
-    readonly property color tone: urgency >= 2 ? Theme.red : urgency === 0 ? Theme.blue : Theme.yellow
+    readonly property color tone: Theme.cyber ? (urgency >= 2 ? Theme.danger : urgency === 0 ? Theme.p.c3 : Theme.hero)
+                                              : urgency >= 2 ? Theme.red : urgency === 0 ? Theme.blue : Theme.yellow
+    accent: tone
 
     implicitWidth: 380
     implicitHeight: Math.max(84, col.implicitHeight + 28) + lift
     lift: 4
 
-    Rectangle { // urgency stripe
-        width: 44
+    Rectangle { // urgency stripe (OVERCLOCK: a thin lit edge with a hex pip)
+        width: Theme.cyber ? 3 : 44
         height: parent.height
         color: root.tone
-        border.color: Theme.outline
-        border.width: Theme.stroke
+        border.color: Theme.cyber ? root.tone : Theme.outline
+        border.width: Theme.cyber ? 0 : Theme.stroke
         Geo {
+            visible: !Theme.cyber
             anchors.horizontalCenter: parent.horizontalCenter
             y: 14
             width: 20; height: 20
             kind: root.urgency >= 2 ? "triangle" : root.urgency === 0 ? "circle" : "square"
             fill: Theme.onColor(root.tone)
         }
+    }
+    Geo {
+        visible: Theme.cyber
+        x: 16; y: 16
+        width: 18; height: 16
+        kind: "hex"
+        fill: Theme.alpha(root.tone, 0.2)
+        stroke: root.tone
+        strokeWidth: 1.5
     }
 
     Image {

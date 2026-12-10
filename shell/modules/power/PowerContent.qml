@@ -48,14 +48,17 @@ Item {
             spacing: 6
             Txt {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.armed === "" ? "See you soon, " + Settings.userName : "Press again to confirm"
-                color: "#F1EFEA"
+                text: Theme.cyber ? (root.armed === "" ? "POWER // OPERATOR " + Settings.userName.toUpperCase() : "CONFIRM: PRESS AGAIN")
+                                  : root.armed === "" ? "See you soon, " + Settings.userName : "Press again to confirm"
+                color: Theme.cyber ? (root.armed === "" ? Theme.hero : Theme.danger) : "#F1EFEA"
                 weight: Font.Black
                 font.pixelSize: Theme.size.xxl
+                font.letterSpacing: Theme.cyber ? 4 : 0
             }
             Txt {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Up for " + Stats.duration(Stats.uptime) + "  ·  Esc to cancel"
+                text: Theme.cyber ? "UPTIME " + Stats.duration(Stats.uptime) + "  //  ESC TO ABORT" : "Up for " + Stats.duration(Stats.uptime) + "  ·  Esc to cancel"
+                numeric: Theme.cyber
                 color: "#A9A9B2"
                 font.pixelSize: Theme.size.md
             }
@@ -80,8 +83,48 @@ Item {
                     Behavior on y { SequentialAnimation { PauseAnimation { duration: btn.index * 45 } NumberAnimation { duration: Theme.med; easing.type: Easing.OutBack; easing.overshoot: Theme.bounce * 1.5 } } }
                     Behavior on opacity { NumberAnimation { duration: Theme.fast } }
 
+                    // OVERCLOCK: a neon hex cell; armed ones turn alert-red and pulse
+                    Item {
+                        visible: Theme.cyber
+                        width: 150; height: 150
+                        Geo {
+                            id: cell
+                            anchors.centerIn: parent
+                            width: 150; height: 132
+                            kind: "hex"
+                            fill: btn.isArmed ? Theme.alpha(Theme.danger, 0.25) : btn.hot ? Theme.alpha(Theme.hero, 0.18) : Theme.alpha(Theme.bg, 0.6)
+                            stroke: btn.isArmed ? Theme.danger : btn.hot ? Theme.hero : Theme.alpha(Theme.hero, 0.4)
+                            strokeWidth: btn.hot || btn.isArmed ? 2.5 : 1.5
+                            scale: area.pressed ? 0.94 : btn.hot ? 1.05 : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.fast } }
+                            SequentialAnimation on opacity {
+                                running: btn.isArmed
+                                loops: Animation.Infinite
+                                NumberAnimation { to: 0.55; duration: 260 }
+                                NumberAnimation { to: 1; duration: 260 }
+                            }
+                        }
+                        Geo {
+                            anchors.centerIn: parent
+                            width: 172; height: 150
+                            kind: "hex"
+                            visible: btn.hot || btn.isArmed
+                            fill: "transparent"
+                            stroke: Theme.alpha(btn.isArmed ? Theme.danger : Theme.hero, 0.35)
+                            strokeWidth: 1
+                        }
+                        Glyph {
+                            anchors.centerIn: parent
+                            name: btn.modelData.icon
+                            size: 46
+                            weight: 2
+                            color: btn.isArmed ? Theme.danger : btn.hot ? Theme.hero : Theme.ink
+                            accent: Theme.hero
+                        }
+                    }
                     Item {
                         id: shapeBox
+                        visible: !Theme.cyber
                         width: 150; height: 150
                         Geo {
                             x: 7; y: 7; width: 143; height: 143
@@ -121,7 +164,7 @@ Item {
                         anchors.top: shapeBox.bottom
                         anchors.topMargin: 14
                         text: btn.modelData.label
-                        color: "#F1EFEA"
+                        color: Theme.cyber ? (btn.isArmed ? Theme.danger : btn.hot ? Theme.hero : Theme.ink) : "#F1EFEA"
                         caps: true
                         weight: Font.Bold
                         font.pixelSize: Theme.size.md

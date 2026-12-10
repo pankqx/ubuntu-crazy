@@ -17,9 +17,41 @@ Item {
     implicitWidth: 120
     implicitHeight: 96
 
-    Rectangle { x: 4; y: 4; width: parent.width - 4; height: parent.height - 4; color: Theme.shadow }
+    // OVERCLOCK: a dark cut-corner panel whose edge and icon light up when on
+    Item {
+        visible: Theme.cyber
+        anchors.fill: parent
+        ChamferRect {
+            anchors.fill: parent
+            cut: 12
+            hot: root.on || mouse.containsMouse
+            glow: root.on
+            brackets: root.on
+            scanlines: false
+            accent: root.tone
+            fill: root.on ? Theme.alpha(root.tone, 0.16) : Theme.alpha(Theme.bg, 0.6)
+            stroke: root.on ? root.tone : Theme.alpha(Theme.hero, 0.3)
+        }
+        Glyph { x: 14; y: 14; name: root.icon; size: 26; color: root.on ? root.tone : Theme.inkSoft; accent: root.tone }
+        Rectangle {   // status pip
+            anchors.right: parent.right; anchors.rightMargin: 14; y: 16
+            width: 8; height: 8
+            color: root.on ? root.tone : Theme.inkFaint
+        }
+        Column {
+            x: 14
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 10
+            width: parent.width - 24
+            Txt { text: root.label; caps: true; weight: Font.Bold; color: root.on ? root.tone : Theme.ink; font.pixelSize: Theme.size.sm; width: parent.width }
+            Txt { text: root.sub; color: Theme.inkSoft; font.pixelSize: Theme.size.xs; width: parent.width }
+        }
+    }
+
+    Rectangle { visible: !Theme.cyber; x: 4; y: 4; width: parent.width - 4; height: parent.height - 4; color: Theme.shadow }
     Rectangle {
         id: face
+        visible: !Theme.cyber
         width: parent.width - 4; height: parent.height - 4
         x: mouse.pressed ? 4 : 0
         y: mouse.pressed ? 4 : 0
@@ -64,6 +96,7 @@ Item {
     MouseArea {
         id: mouse
         anchors.fill: parent
+        hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
         onClicked: e => e.button === Qt.RightButton ? root.secondary() : root.clicked()

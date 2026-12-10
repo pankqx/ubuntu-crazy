@@ -82,10 +82,13 @@ Item {
                     }
                     QuickTile {
                         width: parent.tw
-                        icon: Settings.dark ? "moon" : "sun"; label: Settings.dark ? "Night" : "Day"
-                        sub: "Theme mode"
-                        on: Settings.dark; tone: Theme.fourth; shape: "semicircle"
-                        onClicked: Settings.dark = !Settings.dark
+                        // OVERCLOCK is always dark, so there this tile flips the skin instead
+                        icon: Theme.cyber ? "shapes" : Settings.dark ? "moon" : "sun"
+                        label: Theme.cyber ? "Overclock" : Settings.dark ? "Night" : "Day"
+                        sub: Theme.cyber ? "Skin · tap for Bauhaus" : "Theme mode"
+                        on: Theme.cyber || Settings.dark; tone: Theme.cyber ? Theme.hero : Theme.fourth; shape: "semicircle"
+                        onClicked: Theme.cyber ? Settings.skin = "bauhaus" : Settings.dark = !Settings.dark
+                        onSecondary: Settings.skin = Theme.cyber ? "bauhaus" : "overclock"
                     }
                     QuickTile {
                         width: parent.tw
@@ -172,12 +175,34 @@ Item {
                 Column {
                     width: parent.width
                     spacing: 8
-                    Txt { text: "Palette"; caps: true; weight: Font.Bold; font.pixelSize: Theme.size.xs; color: Theme.inkSoft }
+                    Txt { text: Theme.cyber ? "Neon" : "Palette"; caps: true; weight: Font.Bold; font.pixelSize: Theme.size.xs; color: Theme.inkSoft }
                     Row {
+                        visible: !Theme.cyber
                         spacing: 10
                         Repeater {
                             model: Theme.paletteKeys
                             PaletteSwatch { required property string modelData; key: modelData; width: (body.width - 30) / 4 }
+                        }
+                    }
+                    Row {
+                        visible: Theme.cyber
+                        spacing: 10
+                        Repeater {
+                            model: Theme.neonKeys
+                            Item {
+                                id: ns
+                                required property string modelData
+                                readonly property var pal: Theme.neons[modelData]
+                                readonly property bool cur: Theme.neonKey === modelData
+                                width: (body.width - 20) / 3; height: 58
+                                ChamferRect { anchors.fill: parent; cut: 10; scanlines: false; brackets: ns.cur; hot: ns.cur || nm.containsMouse; glow: ns.cur; accent: ns.pal.c1; fill: ns.pal.bg; stroke: ns.cur ? ns.pal.c1 : Theme.alpha(ns.pal.c1, 0.3) }
+                                Row {
+                                    x: 12; y: 12; spacing: 4
+                                    Repeater { model: [ns.pal.c1, ns.pal.c2, ns.pal.c3]; Rectangle { required property var modelData; width: 18; height: 6; color: modelData } }
+                                }
+                                Txt { x: 12; y: 28; text: ns.pal.name; caps: true; weight: Font.Bold; font.pixelSize: 13; color: ns.pal.c1 }
+                                MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Settings.neon = ns.modelData }
+                            }
                         }
                     }
                 }
