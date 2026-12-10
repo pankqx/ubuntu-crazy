@@ -85,7 +85,7 @@ fi
 mkdir -p "$BACKUP"
 
 # ── 2. fonts ────────────────────────────────────────────────────────────────
-step "Fonts (Jost, JetBrains Mono, Bungee)"
+step "Fonts (Chakra Petch, Jost, JetBrains Mono, Bungee)"
 mkdir -p "$HOME/.local/share/fonts/roamsa"
 cp -f "$REPO"/assets/fonts/*.ttf "$HOME/.local/share/fonts/roamsa/"
 fc-cache -f "$HOME/.local/share/fonts" >/dev/null
@@ -193,11 +193,24 @@ if [[ $GRUBMENU == yes ]]; then
   T=/boot/grub/themes/roamsa
   sudo rm -rf "$T"
   sudo mkdir -p "$T"
-  sudo cp "$REPO"/boot/grub/roamsa/* "$T/"
-  for s in 18 22 24; do
-    sudo grub-mkfont -s "$s" -n "Jost Regular $s" -o "$T/jost-$s.pf2" "$REPO/assets/fonts/Jost-Variable.ttf"
-  done
-  sudo grub-mkfont -s 56 -n "Bungee Regular 56" -o "$T/bungee-56.pf2" "$REPO/assets/fonts/Bungee-Regular.ttf"
+  SETTINGS="$HOME/.config/roamsa/settings.json"
+  if grep -qs '"skin": *"bauhaus"' "$SETTINGS"; then
+    sudo cp "$REPO"/boot/grub/roamsa/* "$T/"
+    for s in 18 22 24; do
+      sudo grub-mkfont -s "$s" -n "Jost Regular $s" -o "$T/jost-$s.pf2" "$REPO/assets/fonts/Jost-Variable.ttf"
+    done
+    sudo grub-mkfont -s 56 -n "Bungee Regular 56" -o "$T/bungee-56.pf2" "$REPO/assets/fonts/Bungee-Regular.ttf"
+  else
+    NEON=$(grep -oE '"neon": *"(ice|toxic|crimson)"' "$SETTINGS" 2>/dev/null | grep -oE 'ice|toxic|crimson' || true)
+    sudo cp "$REPO/boot/grub/roamsa-overclock-${NEON:-ice}"/* "$T/"
+    F="$REPO/assets/fonts"
+    sudo grub-mkfont -s 24 -n "Chakra Petch Regular 24" -o "$T/chakra-24.pf2" "$F/ChakraPetch-Regular.ttf"
+    sudo grub-mkfont -s 24 -n "Chakra Petch Bold 24" -o "$T/chakra-bold-24.pf2" "$F/ChakraPetch-Bold.ttf"
+    sudo grub-mkfont -s 56 -n "Chakra Petch Bold 56" -o "$T/chakra-bold-56.pf2" "$F/ChakraPetch-Bold.ttf"
+    for s in 18 22; do
+      sudo grub-mkfont -s "$s" -n "JetBrains Mono Regular $s" -o "$T/mono-$s.pf2" "$F/JetBrainsMono-Variable.ttf"
+    done
+  fi
   setkey() { # setkey KEY VALUE in /etc/default/grub
     if sudo grep -q "^$1=" /etc/default/grub; then
       sudo sed -i "s|^$1=.*|$1=$2|" /etc/default/grub
