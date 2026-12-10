@@ -3,6 +3,17 @@ import QtQuick
 
 // Preview stand-in for shell/config/Settings.qml (same properties, no file IO).
 QtObject {
+    property string skin: "overclock"
+    property string neon: "ice"
+    property string wallpaperCyber: "hexradar"
+    property bool showHud: true
+    property bool aiEnabled: true
+    property string aiFastUrl: "http://127.0.0.1:11434"
+    property string aiFastModel: ""
+    property string aiDeepUrl: "http://127.0.0.1:8090"
+    property bool aiDeepEnabled: true
+    property bool aiOpsFeed: true
+    property int aiOpsMinutes: 5
     property string palette: "primary"
     property bool dark: false
     property int heroAccent: 2

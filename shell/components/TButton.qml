@@ -14,7 +14,8 @@ Island {
     property int fontSize: Theme.size.md
     signal clicked()
 
-    color: active ? activeColor : (mouse.containsMouse ? Qt.lighter(tint, Theme.dark ? 1.25 : 0.97) : tint)
+    color: active ? activeColor : (mouse.containsMouse ? (Theme.cyber ? Theme.alpha(Theme.hero, 0.16) : Qt.lighter(tint, Theme.dark ? 1.25 : 0.97)) : (Theme.cyber ? Theme.surface : tint))
+    accent: active ? activeColor : Theme.hero
     pressed: mouse.pressed
     hovered: mouse.containsMouse
     lift: 4
@@ -37,6 +38,7 @@ Island {
         Txt {
             visible: root.text !== ""
             text: root.text
+            caps: Theme.cyber
             color: root.fg
             weight: Font.DemiBold
             font.pixelSize: root.fontSize

@@ -10,7 +10,7 @@ Canvas {
     property color color: Theme.ink
     property color accent: Theme.red
     property real size: 22
-    property real weight: 2.4
+    property real weight: Theme.cyber ? 1.8 : 2.4
 
     implicitWidth: size
     implicitHeight: size
@@ -20,6 +20,7 @@ Canvas {
     onNameChanged: requestPaint()
     onColorChanged: requestPaint()
     onAccentChanged: requestPaint()
+    onWeightChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
 
@@ -29,7 +30,7 @@ Canvas {
         const k = Math.min(width, height) / 24
         ctx.scale(k, k)
         ctx.lineWidth = root.weight
-        ctx.lineCap = "square"
+        ctx.lineCap = Theme.cyber ? "butt" : "square"
         ctx.lineJoin = "miter"
         ctx.strokeStyle = root.color
         ctx.fillStyle = root.color

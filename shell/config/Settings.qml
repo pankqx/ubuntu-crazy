@@ -9,6 +9,17 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    property alias skin:              adapter.skin
+    property alias neon:              adapter.neon
+    property alias wallpaperCyber:    adapter.wallpaperCyber
+    property alias showHud:           adapter.showHud
+    property alias aiEnabled:         adapter.aiEnabled
+    property alias aiFastUrl:         adapter.aiFastUrl
+    property alias aiFastModel:       adapter.aiFastModel
+    property alias aiDeepUrl:         adapter.aiDeepUrl
+    property alias aiDeepEnabled:     adapter.aiDeepEnabled
+    property alias aiOpsFeed:         adapter.aiOpsFeed
+    property alias aiOpsMinutes:      adapter.aiOpsMinutes
     property alias palette:           adapter.palette
     property alias dark:              adapter.dark
     property alias heroAccent:        adapter.heroAccent
@@ -42,6 +53,17 @@ Singleton {
 
         JsonAdapter {
             id: adapter
+            property string skin: "overclock"          // "overclock" | "bauhaus"
+            property string neon: "ice"                // ice | toxic | crimson
+            property string wallpaperCyber: "hexradar" // hexradar | circuit | datarain | reactor
+            property bool showHud: true
+            property bool aiEnabled: true
+            property string aiFastUrl: "http://127.0.0.1:11434"   // Ollama (fast brain)
+            property string aiFastModel: ""                       // "" = pick automatically
+            property string aiDeepUrl: "http://127.0.0.1:8090"    // llama-server (deep brain)
+            property bool aiDeepEnabled: true
+            property bool aiOpsFeed: true
+            property int aiOpsMinutes: 5
             property string palette: "primary"
             property bool dark: false
             property int heroAccent: 2

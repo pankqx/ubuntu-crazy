@@ -43,7 +43,7 @@ def write_module(dest: Path, name: str, files: list[Path]):
     (dest / "qmldir").write_text("\n".join(lines) + "\n")
 
 
-def build_imports(tmp: Path, dark: bool, palette: str, motion: str):
+def build_imports(tmp: Path, dark: bool, palette: str, motion: str, skin: str = "overclock", neon: str = "ice"):
     # Quickshell stubs
     for sub in sorted((PREVIEW / "stubs").rglob("qmldir")):
         rel = sub.parent.relative_to(PREVIEW / "stubs")
@@ -72,12 +72,17 @@ def build_imports(tmp: Path, dark: bool, palette: str, motion: str):
         dest = tmp / "qs" / rel
         write_module(dest, "qs." + rel.replace(os.sep, "."), sorted(files.values()))
 
+    # shell assets (scanline tile etc.) next to the qs modules, like in the real tree
+    shutil.copytree(SHELL / "assets", tmp / "qs" / "assets", dirs_exist_ok=True)
+
     # bake the requested look into the mock Settings
     s = tmp / "qs" / "config" / "Settings.qml"
     text = s.read_text()
     text = re.sub(r'property bool dark: \w+', f'property bool dark: {"true" if dark else "false"}', text)
     text = re.sub(r'property string palette: "\w+"', f'property string palette: "{palette}"', text)
     text = re.sub(r'property string motion: "\w+"', f'property string motion: "{motion}"', text)
+    text = re.sub(r'property string skin: "\w+"', f'property string skin: "{skin}"', text)
+    text = re.sub(r'property string neon: "\w+"', f'property string neon: "{neon}"', text)
     s.write_text(text)
 
 
@@ -88,6 +93,8 @@ def main():
     ap.add_argument("--size", default="1400x900")
     ap.add_argument("--dark", action="store_true")
     ap.add_argument("--palette", default="primary")
+    ap.add_argument("--skin", default="overclock")
+    ap.add_argument("--neon", default="ice")
     ap.add_argument("--motion", default="play")
     ap.add_argument("--wait", type=int, default=1600, help="ms to let animations settle")
     args = ap.parse_args()
@@ -98,7 +105,7 @@ def main():
         QFontDatabase.addApplicationFont(str(font))
 
     tmp = Path(tempfile.mkdtemp(prefix="roamsa-preview-"))
-    build_imports(tmp, args.dark, args.palette, args.motion)
+    build_imports(tmp, args.dark, args.palette, args.motion, args.skin, args.neon)
 
     view = QQuickView()
     view.engine().addImportPath(str(tmp))

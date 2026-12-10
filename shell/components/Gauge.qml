@@ -10,7 +10,7 @@ Item {
     property string label: "CPU"
     property string valueText: Math.round(value * 100) + "%"
     property string sub: ""
-    property real thickness: 14
+    property real thickness: Theme.cyber ? 9 : 14
     property string marker: "square"
 
     implicitWidth: 150
@@ -34,6 +34,29 @@ Item {
             const c = getContext("2d")
             c.reset()
             const cx = width / 2, cy = height / 2
+            if (Theme.cyber) {
+                // segmented neon arc with a glow, plus a thin outer guide ring
+                const segs = 44, gapA = 0.012
+                const step = root.sweep / segs
+                c.lineCap = "butt"
+                for (let i = 0; i < segs; i++) {
+                    const a = root.a0 + i * step
+                    const lit = (i + 0.5) / segs <= root.shown
+                    if (lit) {
+                        c.strokeStyle = Theme.alpha(root.color, 0.25)
+                        c.lineWidth = root.thickness + 8
+                        c.beginPath(); c.arc(cx, cy, root.r, a + gapA, a + step - gapA); c.stroke()
+                    }
+                    c.strokeStyle = lit ? root.color : Theme.alpha(Theme.ink, 0.1)
+                    c.lineWidth = root.thickness
+                    c.beginPath(); c.arc(cx, cy, root.r, a + gapA, a + step - gapA); c.stroke()
+                }
+                c.strokeStyle = Theme.alpha(root.color, 0.45)
+                c.lineWidth = 1
+                c.beginPath(); c.arc(cx, cy, root.r + root.thickness / 2 + 6, root.a0, root.a0 + root.sweep); c.stroke()
+                c.beginPath(); c.arc(cx, cy, root.r - root.thickness / 2 - 6, root.a0, root.a0 + root.sweep); c.stroke()
+                return
+            }
             // outline of the whole track (ink), then the track, then the value
             c.lineCap = "butt"
             c.strokeStyle = Theme.outline
@@ -61,6 +84,7 @@ Item {
     }
 
     Geo {
+        visible: !Theme.cyber
         kind: root.marker
         width: root.thickness + 10; height: width
         fill: Theme.surface

@@ -30,6 +30,7 @@ Item {
 
     Rectangle {
         id: track
+        visible: !Theme.cyber
         x: ico.visible ? ico.width + 12 : 0
         width: root.width - x
         height: 18
@@ -59,8 +60,33 @@ Item {
         }
     }
 
+    // OVERCLOCK: a segmented meter, like an RGB controller
+    Row {
+        id: segs
+        visible: Theme.cyber
+        x: track.x
+        width: track.width
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 3
+        readonly property int count: 24
+        Repeater {
+            model: segs.count
+            Rectangle {
+                required property int index
+                readonly property bool lit: (index + 0.5) / segs.count <= root.value
+                width: (segs.width - (segs.count - 1) * 3) / segs.count
+                height: lit ? 14 : 8
+                anchors.verticalCenter: parent.verticalCenter
+                color: lit ? root.fill : Theme.alpha(Theme.ink, 0.14)
+                opacity: lit ? 0.35 + 0.65 * (index + 1) / Math.max(1, Math.round(root.value * segs.count)) : 1
+                Behavior on height { NumberAnimation { duration: 90 } }
+            }
+        }
+    }
+
     Geo {
         id: knob
+        visible: !Theme.cyber
         kind: root.handle
         width: 30; height: 30
         fill: Theme.surface

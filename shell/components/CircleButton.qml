@@ -17,10 +17,23 @@ Item {
     implicitHeight: diameter + 3
 
     Rectangle {
+        visible: !Theme.cyber
         x: 3; y: 3
         width: root.diameter; height: root.diameter
         radius: width / 2
         color: Theme.shadow
+    }
+
+    // OVERCLOCK: a hexagon with a neon edge
+    Geo {
+        visible: Theme.cyber
+        kind: "hex"
+        width: root.diameter * 1.12; height: root.diameter
+        x: -root.diameter * 0.06
+        fill: root.active ? root.activeColor : (mouse.containsMouse ? Theme.alpha(root.activeColor, 0.2) : Theme.alpha(Theme.surface, 0.9))
+        stroke: root.active || mouse.containsMouse ? root.activeColor : Theme.outline
+        strokeWidth: 1.5
+        Behavior on fill { ColorAnimation { duration: Theme.fast } }
     }
 
     Rectangle {
@@ -29,9 +42,9 @@ Item {
         radius: width / 2
         x: mouse.pressed ? 3 : 0
         y: mouse.pressed ? 3 : 0
-        color: root.active ? root.activeColor : (mouse.containsMouse ? Theme.surfaceAlt : root.tint)
-        border.color: Theme.outline
-        border.width: Theme.stroke
+        color: Theme.cyber ? "transparent" : root.active ? root.activeColor : (mouse.containsMouse ? Theme.surfaceAlt : root.tint)
+        border.color: Theme.cyber ? "transparent" : Theme.outline
+        border.width: Theme.cyber ? 0 : Theme.stroke
         antialiasing: true
         Behavior on x { NumberAnimation { duration: 90 } }
         Behavior on y { NumberAnimation { duration: 90 } }

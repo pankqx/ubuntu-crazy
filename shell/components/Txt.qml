@@ -15,7 +15,7 @@ Text {
     // sizes (which take a different rendering path) stay as heavy as small ones
     font.variableAxes: ({ "wght": weight })
     font.capitalization: caps ? Font.AllUppercase : Font.MixedCase
-    font.letterSpacing: caps ? 1.6 : 0
+    font.letterSpacing: caps ? Theme.tracking : 0
     renderType: Text.NativeRendering
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
