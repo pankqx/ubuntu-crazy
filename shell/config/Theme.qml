@@ -46,13 +46,17 @@ Singleton {
     readonly property color inkSoft:     dark ? "#A9A9B2" : "#55544F"
     readonly property color inkFaint:    dark ? "#5C5D66" : "#9A978F"
     readonly property color outline:     dark ? "#000000" : "#121212"
-    readonly property color shadow:      dark ? "#000000" : "#121212"
+    // at night a black shadow would vanish, so it takes a deep tint of the
+    // palette's brightest colour
+    readonly property color shadow:      dark ? Qt.darker(brightest, 1.9) : "#121212"
     // text that sits on top of a primary colour
     function onColor(c) {
         const col = Qt.color(c)
         const l = 0.299 * col.r + 0.587 * col.g + 0.114 * col.b
         return l > 0.6 ? "#121212" : "#FFFFFF"
     }
+    function luma(c) { const q = Qt.color(c); return 0.299 * q.r + 0.587 * q.g + 0.114 * q.b }
+    readonly property color brightest: [p.c1, p.c2, p.c3, p.c4].reduce((a, b) => luma(b) > luma(a) ? b : a)
     function alpha(c, a) { const q = Qt.color(c); return Qt.rgba(q.r, q.g, q.b, a) }
 
     readonly property color ok:     fourth

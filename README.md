@@ -43,7 +43,10 @@ when a notification arrives. You can poke Roo on the desktop.
 ### Palettes
 
 `Primary` (red · yellow · blue) · `Kandinsky` · `Albers` · `Itten`, each in
-day and night.
+day and night. At night the hard shadows turn a deep tint of the palette, so
+the printed look survives in the dark.
+
+![Night mode, Kandinsky palette](docs/shots/desktop-night-kandinsky.png)
 
 ## Install
 
