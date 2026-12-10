@@ -123,6 +123,22 @@ sudo install -m 755 "$REPO/session/roamsa-session" /usr/local/bin/roamsa-session
 sudo install -m 644 "$REPO/session/roamsa.desktop" /usr/share/wayland-sessions/roamsa.desktop
 info "pick it from the gear ⚙ on the login screen"
 
+# GDM hides Wayland sessions (like Roamsa) when Wayland is switched off, which
+# some NVIDIA setups do. Offer to switch it back on.
+if sudo grep -qsE '^\s*WaylandEnable\s*=\s*false' /etc/gdm3/custom.conf; then
+  warn "The login screen has Wayland turned off, so Roamsa wouldn't appear there."
+  if ask "Turn Wayland back on in /etc/gdm3/custom.conf (a backup is kept)?" y; then
+    sudo cp /etc/gdm3/custom.conf "$BACKUP/gdm-custom.conf"
+    sudo sed -i -E 's/^\s*WaylandEnable\s*=\s*false/#WaylandEnable=false  # turned off by Roamsa installer/' /etc/gdm3/custom.conf
+    info "done — takes effect after a reboot"
+  fi
+fi
+if [[ -e /lib/udev/rules.d/61-gdm.rules ]] && grep -q "nvidia" /proc/modules 2>/dev/null \
+   && ! grep -qs "Y" /sys/module/nvidia_drm/parameters/modeset; then
+  warn "NVIDIA kernel mode-setting is off, so the login screen may hide Wayland sessions."
+  warn "Fix: add nvidia-drm.modeset=1 to GRUB_CMDLINE_LINUX_DEFAULT in /etc/default/grub, run sudo update-grub, reboot."
+fi
+
 # ── 5. boot animation ───────────────────────────────────────────────────────
 if [[ $BOOT == yes ]]; then
   step "Boot animation (Plymouth)"

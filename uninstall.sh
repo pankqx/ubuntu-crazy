@@ -38,6 +38,11 @@ if [[ -f "$BACKUP/grub.default" ]]; then
   sudo update-grub >/dev/null 2>&1
 fi
 
+if [[ -f "$BACKUP/gdm-custom.conf" ]]; then
+  say "Restoring the login screen settings"
+  sudo cp "$BACKUP/gdm-custom.conf" /etc/gdm3/custom.conf
+fi
+
 say "Removing links and fonts"
 for l in "$HOME/.config/quickshell/roamsa" "$HOME/.config/roamsa/hypr/hyprland.lua" "$HOME/.local/share/themes/Roamsa"; do
   [[ -L "$l" ]] && rm -f "$l"
