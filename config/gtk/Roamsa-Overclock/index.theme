@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Roamsa Overclock
+Comment=Neon GTK theme for the OVERCLOCK skin of Roamsa, designed & built by K S Pankaj
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Roamsa-Overclock
+IconTheme=Papirus-Dark

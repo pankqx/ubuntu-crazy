@@ -104,6 +104,16 @@ mkdir -p "$HOME/.config/roamsa/hypr"
 link "$REPO/config/hypr/hyprland.lua" "$HOME/.config/roamsa/hypr/hyprland.lua"
 for f in "$REPO"/bin/*; do link "$f" "$HOME/.local/bin/$(basename "$f")"; done
 link "$REPO/config/gtk/Roamsa" "$HOME/.local/share/themes/Roamsa"
+# OVERCLOCK GTK theme: a real folder (Studio writes the neon into colors.css)
+# whose static files point back into the repo
+OC="$HOME/.local/share/themes/Roamsa-Overclock"
+mkdir -p "$OC/gtk-3.0" "$OC/gtk-4.0"
+for f in index.theme overclock-common.css gtk-3.0/gtk.css gtk-3.0/gtk-dark.css gtk-4.0/gtk.css gtk-4.0/gtk-dark.css; do
+  link "$REPO/config/gtk/Roamsa-Overclock/$f" "$OC/$f"
+done
+for d in gtk-3.0 gtk-4.0; do
+  [[ -f "$OC/$d/colors.css" ]] || cp "$REPO/config/gtk/Roamsa-Overclock/colors-ice.css" "$OC/$d/colors.css"
+done
 # app entries (Files, Pulse, Studio, Sentinel) and their icons, for any launcher
 mkdir -p "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/scalable/apps"
 for f in "$REPO"/share/applications/*.desktop; do link "$f" "$HOME/.local/share/applications/$(basename "$f")"; done

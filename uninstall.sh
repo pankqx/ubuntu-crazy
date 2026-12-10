@@ -47,6 +47,7 @@ say "Removing links and fonts"
 for l in "$HOME/.config/quickshell/roamsa" "$HOME/.config/roamsa/hypr/hyprland.lua" "$HOME/.local/share/themes/Roamsa"; do
   [[ -L "$l" ]] && rm -f "$l"
 done
+rm -rf "$HOME/.local/share/themes/Roamsa-Overclock"
 for f in "$REPO"/bin/*; do
   l="$HOME/.local/bin/$(basename "$f")"; [[ -L "$l" ]] && rm -f "$l"
 done

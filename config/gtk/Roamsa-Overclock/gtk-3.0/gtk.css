@@ -1,0 +1,13 @@
+/* Roamsa OVERCLOCK · GTK 3 — designed & built by K S Pankaj
+   colors.css next to this file is written by Roamsa Studio (the neon you pick). */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@import url("colors.css");
+@define-color theme_bg_color @oc_bg;
+@define-color theme_base_color @oc_surface;
+@define-color theme_fg_color @oc_ink;
+@define-color theme_text_color @oc_ink;
+@define-color theme_selected_bg_color @oc_neon;
+@define-color theme_selected_fg_color @oc_bg;
+@define-color insensitive_fg_color @oc_soft;
+@define-color borders @oc_line;
+@import url("../overclock-common.css");

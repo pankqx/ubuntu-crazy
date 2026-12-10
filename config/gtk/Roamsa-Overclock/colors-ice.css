@@ -1,0 +1,10 @@
+/* default neon (Ice); Roamsa Studio rewrites colors.css when you change it */
+@define-color oc_bg #03060A;
+@define-color oc_surface #08101A;
+@define-color oc_alt #0D1826;
+@define-color oc_ink #DCF9FF;
+@define-color oc_soft #7397AC;
+@define-color oc_line #12344A;
+@define-color oc_neon #00E5FF;
+@define-color oc_second #FFB020;
+@define-color oc_alert #FF3B6B;

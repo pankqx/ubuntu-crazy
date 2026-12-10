@@ -7,7 +7,7 @@ import qs.config
 // Keeps everything outside the shell in step with Studio:
 //   · Hyprland  — border colours, gaps, border size, animation speed (live, via hyprctl eval)
 //   · kitty     — terminal colours (live, kitty reloads on SIGUSR1)
-//   · GTK apps  — light / dark preference
+//   · GTK apps  — light / dark preference, and the OVERCLOCK neon (colors.css)
 // It also saves ~/.config/roamsa/hypr/theme.lua so the next login starts right.
 Singleton {
     id: root
@@ -33,12 +33,29 @@ Singleton {
         `color2 #${hex(Theme.fourth)}`, `color10 #${hex(Qt.lighter(Theme.fourth, 1.2))}`,
         `color3 #${hex(Qt.darker(Theme.yellow, Settings.dark ? 1.0 : 1.35))}`, `color11 #${hex(Theme.yellow)}`,
         `color4 #${hex(Theme.blue)}`, `color12 #${hex(Qt.lighter(Theme.blue, 1.3))}`,
-        `color5 #${hex(Theme.palettes.itten.c4)}`, `color13 #${hex(Theme.palettes.itten.c1)}`,
-        `color6 #${hex(Theme.palettes.kandinsky.c4)}`, `color14 #${hex(Theme.palettes.albers.c4)}`,
+        `color5 #${hex(Theme.cyber ? Theme.fourth : Theme.palettes.itten.c4)}`, `color13 #${hex(Theme.cyber ? Qt.lighter(Theme.fourth, 1.25) : Theme.palettes.itten.c1)}`,
+        `color6 #${hex(Theme.cyber ? Theme.hero : Theme.palettes.kandinsky.c4)}`, `color14 #${hex(Theme.cyber ? Qt.lighter(Theme.hero, 1.3) : Theme.palettes.albers.c4)}`,
         `color7 #${hex(Theme.surfaceAlt)}`, `color15 #${Settings.dark ? "F1EFEA" : "FFFFFF"}`,
         ""
     ].join("\n")
 
+    // OVERCLOCK's GTK theme reads its neon from colors.css (see config/gtk/Roamsa-Overclock)
+    readonly property string gtkColors: [
+        "/* written by Roamsa Studio: the OVERCLOCK neon for GTK apps */",
+        `@define-color oc_bg #${hex(Theme.n.bg)};`,
+        `@define-color oc_surface #${hex(Theme.n.surface)};`,
+        `@define-color oc_alt #${hex(Theme.n.alt)};`,
+        `@define-color oc_ink #${hex(Theme.n.ink)};`,
+        `@define-color oc_soft #${hex(Theme.n.soft)};`,
+        `@define-color oc_line #${hex(Theme.n.faint)};`,
+        `@define-color oc_neon #${hex(Theme.n.c1)};`,
+        `@define-color oc_second #${hex(Theme.n.c2)};`,
+        `@define-color oc_alert #${hex(Theme.n.c4)};`,
+        ""
+    ].join("\n")
+    readonly property string gtkDir: Quickshell.env("HOME") + "/.local/share/themes/Roamsa-Overclock"
+
+    onGtkColorsChanged: debounce.restart()
     onLuaChanged: debounce.restart()
     onKittyChanged: debounce.restart()
     Component.onCompleted: debounce.restart()
@@ -53,11 +70,15 @@ Singleton {
     function apply() {
         themeFile.setText("-- written by Roamsa Studio\nreturn " + root.lua + "\n")
         kittyFile.setText(root.kitty)
+        gtk3Colors.setText(root.gtkColors)
+        gtk4Colors.setText(root.gtkColors)
         Quickshell.execDetached(["hyprctl", "eval", "if Roamsa then Roamsa.apply(" + root.lua + ") end"])
         Quickshell.execDetached(["pkill", "-USR1", "-x", "kitty"])
-        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", Settings.dark ? "prefer-dark" : "default"])
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", Theme.dark ? "prefer-dark" : "default"])
     }
 
     FileView { id: themeFile; path: Settings.dir + "/hypr/theme.lua"; atomicWrites: true; printErrors: false }
+    FileView { id: gtk3Colors; path: root.gtkDir + "/gtk-3.0/colors.css"; atomicWrites: true; printErrors: false }
+    FileView { id: gtk4Colors; path: root.gtkDir + "/gtk-4.0/colors.css"; atomicWrites: true; printErrors: false }
     FileView { id: kittyFile; path: Quickshell.env("HOME") + "/.config/kitty/roamsa-theme.conf"; atomicWrites: true; printErrors: false }
 }

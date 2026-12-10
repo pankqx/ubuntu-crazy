@@ -1,0 +1,22 @@
+/* Roamsa OVERCLOCK · GTK 4 — designed & built by K S Pankaj
+   colors.css next to this file is written by Roamsa Studio (the neon you pick). */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+@import url("colors.css");
+@define-color accent_bg_color @oc_neon;
+@define-color accent_fg_color @oc_bg;
+@define-color accent_color @oc_neon;
+@define-color window_bg_color @oc_bg;
+@define-color window_fg_color @oc_ink;
+@define-color view_bg_color @oc_surface;
+@define-color view_fg_color @oc_ink;
+@define-color headerbar_bg_color @oc_bg;
+@define-color headerbar_fg_color @oc_ink;
+@define-color sidebar_bg_color @oc_surface;
+@define-color sidebar_fg_color @oc_ink;
+@define-color card_bg_color @oc_alt;
+@define-color popover_bg_color @oc_surface;
+@define-color dialog_bg_color @oc_surface;
+@define-color theme_selected_bg_color @oc_neon;
+@define-color theme_selected_fg_color @oc_bg;
+@define-color borders @oc_line;
+@import url("../overclock-common.css");

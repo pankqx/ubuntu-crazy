@@ -12,10 +12,15 @@ export QML_IMPORT_PATH="/opt/roamsa/lib/qt6/qml${QML_IMPORT_PATH:+:$QML_IMPORT_P
 export ROAMSA_SESSION=1
 
 # GTK apps wear the Roamsa theme in this session only (GNOME keeps its own)
-if grep -qs '"dark": *true' "$HOME/.config/roamsa/settings.json"; then
-    export GTK_THEME=Roamsa:dark
+# (OVERCLOCK is the default skin; Bauhaus only when settings say so)
+if grep -qs '"skin": *"bauhaus"' "$HOME/.config/roamsa/settings.json"; then
+    if grep -qs '"dark": *true' "$HOME/.config/roamsa/settings.json"; then
+        export GTK_THEME=Roamsa:dark
+    else
+        export GTK_THEME=Roamsa
+    fi
 else
-    export GTK_THEME=Roamsa
+    export GTK_THEME=Roamsa-Overclock
 fi
 
 # Optional overrides live here (see docs). Example: ROAMSA_GPU=external
