@@ -1,0 +1,11 @@
+#!/bin/sh
+# Roamsa screenshots: `roamsa-shot full` or `roamsa-shot area`
+dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"
+mkdir -p "$dir"
+file="$dir/Roamsa $(date '+%Y-%m-%d %H.%M.%S').png"
+case "$1" in
+    area) geo=$(slurp -b 12121266 -c E5322Dff -w 3) || exit 0; grim -g "$geo" "$file" ;;
+    *)    grim "$file" ;;
+esac
+wl-copy < "$file"
+notify-send -a "Roamsa" -i "$file" "Screenshot saved" "Copied to clipboard · $(basename "$file")"

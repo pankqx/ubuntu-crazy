@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Roamsa
+Description=Bauhaus Play boot animation — designed & built by K S Pankaj
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/roamsa
+ScriptFile=/usr/share/plymouth/themes/roamsa/roamsa.script

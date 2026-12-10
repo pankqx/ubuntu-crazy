@@ -1,0 +1,9 @@
+#!/bin/sh
+# First login under Roamsa: say hi and open Studio once.
+flag="$HOME/.config/roamsa/.welcomed"
+[ -f "$flag" ] && exit 0
+sleep 4
+notify-send -a "Roamsa" "Welcome to Roamsa, $(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1 | awk '{print $NF}')!" \
+  "Tap Super for apps · Super+A for controls · Ctrl+Shift+Esc for Pulse · Super+I to make it yours."
+/opt/roamsa/bin/qs -c roamsa ipc call roamsa studio
+mkdir -p "$(dirname "$flag")" && touch "$flag"

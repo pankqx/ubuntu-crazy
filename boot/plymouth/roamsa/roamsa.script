@@ -1,0 +1,143 @@
+# ┌──────────────────────────────────────────────────────────────────────────┐
+# │  ROAMSA boot animation (Plymouth script)                                  │
+# │  Three shapes drop in and bounce, then juggle while the system boots.     │
+# │  designed & built by K S Pankaj                                          │
+# └──────────────────────────────────────────────────────────────────────────┘
+
+Window.SetBackgroundTopColor(0.945, 0.937, 0.918);     # #F1EFEA paper
+Window.SetBackgroundBottomColor(0.945, 0.937, 0.918);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+S = Math.Min(W / 1920, H / 1080);                      # scale for any screen
+if (S < 0.5) S = 0.5;
+
+fun load(name, size) {
+    img = Image(name);
+    return img.Scale(img.GetWidth() * size, img.GetHeight() * size);
+}
+
+shapes[0].image = load("square.png", S);
+shapes[1].image = load("circle.png", S);
+shapes[2].image = load("triangle.png", S);
+
+gap = 40 * S;
+sw = shapes[0].image.GetWidth();
+total = sw * 3 + gap * 2;
+for (i = 0; i < 3; i++) {
+    shapes[i].sprite = Sprite(shapes[i].image);
+    shapes[i].x = W / 2 - total / 2 + i * (sw + gap);
+    shapes[i].target = H * 0.40 - sw / 2;
+    shapes[i].sprite.SetX(shapes[i].x);
+    shapes[i].sprite.SetY(-sw * 2);
+    shapes[i].sprite.SetZ(10);
+}
+
+word = Sprite(load("wordmark.png", S));
+word.SetX(W / 2 - word.GetImage().GetWidth() / 2);
+word.SetY(H * 0.40 + sw * 0.75);
+word.SetOpacity(0);
+word.SetZ(10);
+
+credit = Sprite(load("credit.png", S));
+credit.SetX(W / 2 - credit.GetImage().GetWidth() / 2);
+credit.SetY(H - 90 * S);
+credit.SetOpacity(0);
+
+# progress: an ink bar growing over a pale track
+barW = 520 * S;
+barH = 10 * S;
+track = Sprite(Image("track.png").Scale(barW, barH));
+track.SetX(W / 2 - barW / 2);
+track.SetY(H * 0.40 + sw * 0.75 + word.GetImage().GetHeight() + 30 * S);
+track.SetOpacity(0);
+ink = Image("ink.png");
+fill = Sprite();
+fill.SetX(W / 2 - barW / 2);
+fill.SetY(track.GetY());
+fill.SetZ(5);
+progress = 0;
+
+t = 0;
+fun refresh() {
+    t = t + 1 / 50;
+    for (i = 0; i < 3; i++) {
+        start = 0.15 + i * 0.22;
+        u = t - start;
+        if (u < 0) {
+            y = -sw * 2;
+        } else if (u < 1.4) {
+            # drop + bounce, the bounce dying away
+            amp = 1 - u / 1.4;
+            amp = amp * amp;
+            y = shapes[i].target - Math.Abs(Math.Cos(u * 7.5)) * H * 0.45 * amp;
+        } else {
+            # idle juggle, each shape a little out of step
+            y = shapes[i].target - Math.Abs(Math.Sin((t - 1.4) * 3.2 + i * 1.1)) * 26 * S;
+        }
+        shapes[i].sprite.SetY(y);
+    }
+    if (t > 1.0) {
+        o = Math.Min(1, (t - 1.0) * 2);
+        word.SetOpacity(o);
+        track.SetOpacity(o);
+        credit.SetOpacity(o * 0.9);
+    }
+    w = barW * progress;
+    if (w < 1) w = 1;
+    fill.SetImage(ink.Scale(w, barH));
+    fill.SetOpacity(track.GetOpacity());
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun boot_progress(duration, p) {
+    if (p > progress) progress = p;
+}
+Plymouth.SetBootProgressFunction(boot_progress);
+
+# ── password prompt (for encrypted disks) ──────────────────────────────────
+box = Sprite(load("box.png", S));
+box.SetX(W / 2 - box.GetImage().GetWidth() / 2);
+box.SetY(H * 0.72);
+box.SetZ(20);
+box.SetOpacity(0);
+prompt = Sprite();
+prompt.SetZ(21);
+bulletImg = load("bullet.png", S);
+bullets = [];
+
+fun display_normal() {
+    box.SetOpacity(0);
+    prompt.SetOpacity(0);
+    for (i = 0; bullets[i]; i++) bullets[i].SetOpacity(0);
+}
+
+fun display_password(text, count) {
+    box.SetOpacity(1);
+    label = Image.Text(text, 0.33, 0.33, 0.31, 1, "Sans 14");
+    prompt.SetImage(label);
+    prompt.SetX(W / 2 - label.GetWidth() / 2);
+    prompt.SetY(box.GetY() - label.GetHeight() - 12 * S);
+    prompt.SetOpacity(1);
+    for (i = 0; i < count || bullets[i]; i++) {
+        if (!bullets[i]) bullets[i] = Sprite(bulletImg);
+        bullets[i].SetX(box.GetX() + 26 * S + i * (bulletImg.GetWidth() + 8 * S));
+        bullets[i].SetY(box.GetY() + 26 * S);
+        bullets[i].SetZ(22);
+        if (i < count) bullets[i].SetOpacity(1); else bullets[i].SetOpacity(0);
+    }
+}
+
+Plymouth.SetDisplayNormalFunction(display_normal);
+Plymouth.SetDisplayPasswordFunction(display_password);
+
+# ── messages (fsck etc.) ────────────────────────────────────────────────────
+msg = Sprite();
+msg.SetZ(20);
+fun message(text) {
+    img = Image.Text(text, 0.33, 0.33, 0.31, 1, "Sans 12");
+    msg.SetImage(img);
+    msg.SetX(W / 2 - img.GetWidth() / 2);
+    msg.SetY(H - 140 * S);
+}
+Plymouth.SetMessageFunction(message);

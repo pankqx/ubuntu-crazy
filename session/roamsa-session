@@ -1,0 +1,44 @@
+#!/bin/sh
+# ┌──────────────────────────────────────────────────────────────────────────┐
+# │  ROAMSA session launcher — picked from the login screen's gear menu       │
+# └──────────────────────────────────────────────────────────────────────────┘
+export XDG_CURRENT_DESKTOP=Hyprland
+export XDG_SESSION_DESKTOP=Roamsa
+export XDG_SESSION_TYPE=wayland
+export HYPRLAND_CONFIG="$HOME/.config/roamsa/hypr/hyprland.lua"
+export PATH="/opt/roamsa/bin:$HOME/.local/bin:$PATH"
+
+# Optional overrides live here (see docs). Example: ROAMSA_GPU=external
+[ -f "$HOME/.config/roamsa/session.env" ] && . "$HOME/.config/roamsa/session.env"
+
+# ── hybrid graphics (Intel + NVIDIA laptops like the Dell G15) ──────────────
+# Draw the desktop with whichever GPU drives the laptop screen. With
+# ROAMSA_GPU=battery (default) Hyprland ignores the other GPU completely, so
+# the NVIDIA card can sleep and save battery; apps can still use it through
+# `prime-run`. Set ROAMSA_GPU=external if you plug a monitor into a port that
+# is wired to the NVIDIA card.
+if [ -z "$AQ_DRM_DEVICES" ]; then
+    main=""
+    for st in /sys/class/drm/card*-eDP-*/status /sys/class/drm/card*-LVDS-*/status; do
+        [ -f "$st" ] && [ "$(cat "$st")" = "connected" ] || continue
+        main=$(basename "$(dirname "$st")" | cut -d- -f1)
+        break
+    done
+    if [ -n "$main" ]; then
+        devs="/dev/dri/$main"
+        if [ "${ROAMSA_GPU:-battery}" = "external" ]; then
+            for c in /sys/class/drm/card[0-9]; do
+                n=$(basename "$c")
+                [ "$n" = "$main" ] || devs="$devs:/dev/dri/$n"
+            done
+        fi
+        export AQ_DRM_DEVICES="$devs"
+    fi
+fi
+
+# start-hyprland is Hyprland's own crash-safe launcher; fall back if missing
+if command -v start-hyprland >/dev/null 2>&1; then
+    exec start-hyprland
+else
+    exec Hyprland
+fi

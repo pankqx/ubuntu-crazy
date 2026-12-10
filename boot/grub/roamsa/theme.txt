@@ -1,0 +1,72 @@
+# ┌──────────────────────────────────────────────────────────────────────────┐
+# │  ROAMSA · GRUB boot menu theme — designed & built by K S Pankaj           │
+# └──────────────────────────────────────────────────────────────────────────┘
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#F1EFEA"
+terminal-font: "Jost Regular 18"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ label {
+    left = 7.8%
+    top = 22%
+    text = "ROAMSA"
+    font = "Bungee Regular 56"
+    color = "#121212"
+}
++ label {
+    left = 8%
+    top = 31%
+    text = "What are we starting today?"
+    font = "Jost Regular 22"
+    color = "#55544F"
+}
+
++ boot_menu {
+    left = 8%
+    top = 38%
+    width = 40%
+    height = 40%
+    item_font = "Jost Regular 24"
+    item_color = "#121212"
+    selected_item_font = "Jost Regular 24"
+    selected_item_color = "#121212"
+    item_height = 46
+    item_padding = 18
+    item_spacing = 8
+    icon_width = 0
+    icon_height = 0
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 8%
+    top = 80%
+    width = 40%
+    height = 12
+    fg_color = "#121212"
+    bg_color = "#D9D5CC"
+    border_color = "#121212"
+    text = ""
+}
+
++ label {
+    left = 8%
+    top = 83%
+    text = "↑ ↓ to choose · Enter to boot · E to edit"
+    font = "Jost Regular 18"
+    color = "#55544F"
+}
++ label {
+    left = 8%
+    top = 92%
+    text = "designed & built by K S Pankaj"
+    font = "Jost Regular 18"
+    color = "#121212"
+}

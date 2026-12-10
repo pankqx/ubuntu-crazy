@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# ┌──────────────────────────────────────────────────────────────────────────┐
+# │  ■ ● ▲  ROAMSA installer — Ubuntu 24.04                                    │
+# │  designed & built by K S Pankaj                                          │
+# └──────────────────────────────────────────────────────────────────────────┘
+#
+#   ./install.sh               everything (asks about boot changes)
+#   ./install.sh --yes         say yes to the boot animation, no to the menu
+#   ./install.sh --boot        also install the boot animation (no question)
+#   ./install.sh --grub        also install the GRUB boot menu theme
+#   ./install.sh --no-boot     skip all boot changes
+#   ./install.sh --skip-engine only (re)link the desktop files — fast re-run
+#
+# Your normal Ubuntu session is never touched. Undo it all with ./uninstall.sh
+
+set -Eeuo pipefail
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$REPO/build/versions.env"
+PREFIX="$ROAMSA_PREFIX"
+BACKUP="$PREFIX/backup"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+
+R=$'\e[1;38;2;229;50;45m'; Y=$'\e[1;38;2;247;194;27m'; B=$'\e[1;38;2;30;79;214m'
+D=$'\e[2m'; BOLD=$'\e[1m'; N=$'\e[0m'
+step() { printf '\n%s■%s %s●%s %s▲%s  %s\n' "$R" "$N" "$Y" "$N" "$B" "$N" "$*"; }
+info() { printf '   %s%s%s\n' "$D" "$*" "$N"; }
+warn() { printf '   %s! %s%s\n' "$Y" "$*" "$N"; }
+die()  { printf '\n%s✖ %s%s\n' "$R" "$*" "$N" >&2; exit 1; }
+trap 'die "Install stopped at line $LINENO. Nothing is half-broken: fix the error and run ./install.sh again."' ERR
+
+ask() { # ask "question" default(y/n)
+  local q=$1 def=$2 ans
+  if [[ ! -t 0 ]]; then [[ $def == y ]]; return; fi
+  read -r -p "   $q [$( [[ $def == y ]] && echo Y/n || echo y/N )] " ans || true
+  ans=${ans:-$def}
+  [[ ${ans,,} == y* ]]
+}
+
+DO_ENGINE=1; BOOT=ask; GRUBMENU=ask
+for a in "$@"; do
+  case "$a" in
+    --skip-engine) DO_ENGINE=0 ;;
+    --yes)     BOOT=yes; GRUBMENU=no ;;
+    --boot)    BOOT=yes ;;
+    --grub)    GRUBMENU=yes ;;
+    --no-boot) BOOT=no; GRUBMENU=no ;;
+    -h|--help) sed -n 2,15p "$0"; exit 0 ;;
+    *) die "Unknown option $a (see --help)" ;;
+  esac
+done
+
+[[ $EUID -ne 0 ]] || die "Run as your normal user (not sudo). It asks for your password when needed."
+
+clear || true
+cat <<EOF
+
+   ${R}██████${N}  ${Y} ▄██▄ ${N}  ${B}  ▲   ${N}
+   ${R}██████${N}  ${Y}██████${N}  ${B} ▲▲▲  ${N}
+   ${R}██████${N}  ${Y} ▀██▀ ${N}  ${B}▲▲▲▲▲ ${N}    ${BOLD}ROAMSA${N} · Bauhaus Play desktop
+                                 ${D}designed & built by K S Pankaj${N}
+
+   This installs a new "Roamsa" session you can pick at the login screen.
+   Your normal Ubuntu desktop stays exactly as it is.
+EOF
+
+# ── questions first, so the long part can run unattended ────────────────────
+if [[ $BOOT == ask ]]; then
+  echo
+  ask "Install the Roamsa boot animation (shapes bouncing while Ubuntu boots)?" y && BOOT=yes || BOOT=no
+fi
+if [[ $GRUBMENU == ask ]]; then
+  ask "Show a Roamsa boot menu for 3 seconds at power-on? (Ubuntu normally hides it)" n && GRUBMENU=yes || GRUBMENU=no
+fi
+sudo -v
+
+# ── 1. engine ───────────────────────────────────────────────────────────────
+if (( DO_ENGINE )); then
+  "$REPO/build/engine.sh"
+fi
+[[ -x "$PREFIX/bin/quickshell" ]] || die "Quickshell isn't installed in $PREFIX — run without --skip-engine."
+[[ -e "$PREFIX/bin/qs" ]] || ln -sf quickshell "$PREFIX/bin/qs"
+mkdir -p "$BACKUP"
+
+# ── 2. fonts ────────────────────────────────────────────────────────────────
+step "Fonts (Jost, JetBrains Mono, Bungee)"
+mkdir -p "$HOME/.local/share/fonts/roamsa"
+cp -f "$REPO"/assets/fonts/*.ttf "$HOME/.local/share/fonts/roamsa/"
+fc-cache -f "$HOME/.local/share/fonts" >/dev/null
+info "installed for your user"
+
+# ── 3. the shell + configs (linked to this folder: git pull = instant update) ─
+link() { # link SRC DEST — back up anything already there
+  local src=$1 dest=$2
+  mkdir -p "$(dirname "$dest")"
+  if [[ -L "$dest" ]]; then rm -f "$dest"
+  elif [[ -e "$dest" ]]; then mv "$dest" "$dest.before-roamsa-$STAMP"; warn "kept your old $(basename "$dest") as $(basename "$dest").before-roamsa-$STAMP"
+  fi
+  ln -s "$src" "$dest"
+}
+
+step "Desktop shell, Hyprland config, helpers"
+link "$REPO/shell" "$HOME/.config/quickshell/roamsa"
+mkdir -p "$HOME/.config/roamsa/hypr"
+link "$REPO/config/hypr/hyprland.lua" "$HOME/.config/roamsa/hypr/hyprland.lua"
+for f in "$REPO"/bin/*; do link "$f" "$HOME/.local/bin/$(basename "$f")"; done
+info "shell → ~/.config/quickshell/roamsa"
+info "Hyprland → ~/.config/roamsa/hypr/hyprland.lua"
+
+# kitty: use Roamsa's config if you don't have one, otherwise just add colours
+mkdir -p "$HOME/.config/kitty"
+if [[ ! -f "$HOME/.config/kitty/kitty.conf" ]]; then
+  cp "$REPO/config/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
+elif ! grep -q "roamsa-theme.conf" "$HOME/.config/kitty/kitty.conf"; then
+  cp "$HOME/.config/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf.before-roamsa-$STAMP"
+  printf '\n# Roamsa colours (from Roamsa Studio)\ninclude roamsa-theme.conf\n' >> "$HOME/.config/kitty/kitty.conf"
+fi
+touch "$HOME/.config/kitty/roamsa-theme.conf"
+
+# ── 4. the login-screen session ─────────────────────────────────────────────
+step "Adding \"Roamsa\" to the login screen"
+sudo install -m 755 "$REPO/session/roamsa-session" /usr/local/bin/roamsa-session
+sudo install -m 644 "$REPO/session/roamsa.desktop" /usr/share/wayland-sessions/roamsa.desktop
+info "pick it from the gear ⚙ on the login screen"
+
+# ── 5. boot animation ───────────────────────────────────────────────────────
+if [[ $BOOT == yes ]]; then
+  step "Boot animation (Plymouth)"
+  if [[ ! -f "$BACKUP/plymouth.default" ]]; then
+    readlink -f /etc/alternatives/default.plymouth 2>/dev/null > "$BACKUP/plymouth.default" || true
+  fi
+  sudo rm -rf /usr/share/plymouth/themes/roamsa
+  sudo cp -r "$REPO/boot/plymouth/roamsa" /usr/share/plymouth/themes/roamsa
+  sudo update-alternatives --quiet --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
+       /usr/share/plymouth/themes/roamsa/roamsa.plymouth 100
+  sudo update-alternatives --quiet --set default.plymouth /usr/share/plymouth/themes/roamsa/roamsa.plymouth
+  info "rebuilding the boot image (about a minute)…"
+  sudo update-initramfs -u >/dev/null
+  grep -q "splash" /proc/cmdline || warn "your kernel line has no 'splash', so the animation won't show. Add it in /etc/default/grub."
+fi
+
+# ── 6. GRUB menu ────────────────────────────────────────────────────────────
+if [[ $GRUBMENU == yes ]]; then
+  step "Boot menu theme (GRUB)"
+  [[ -f "$BACKUP/grub.default" ]] || sudo cp /etc/default/grub "$BACKUP/grub.default"
+  T=/boot/grub/themes/roamsa
+  sudo rm -rf "$T"
+  sudo mkdir -p "$T"
+  sudo cp "$REPO"/boot/grub/roamsa/* "$T/"
+  for s in 18 22 24; do
+    sudo grub-mkfont -s "$s" -n "Jost Regular $s" -o "$T/jost-$s.pf2" "$REPO/assets/fonts/Jost-Variable.ttf"
+  done
+  sudo grub-mkfont -s 56 -n "Bungee Regular 56" -o "$T/bungee-56.pf2" "$REPO/assets/fonts/Bungee-Regular.ttf"
+  setkey() { # setkey KEY VALUE in /etc/default/grub
+    if sudo grep -q "^$1=" /etc/default/grub; then
+      sudo sed -i "s|^$1=.*|$1=$2|" /etc/default/grub
+    else
+      echo "$1=$2" | sudo tee -a /etc/default/grub >/dev/null
+    fi
+  }
+  setkey GRUB_THEME "\"$T/theme.txt\""
+  setkey GRUB_TIMEOUT_STYLE menu
+  setkey GRUB_TIMEOUT 3
+  setkey GRUB_GFXMODE "1920x1080,auto"
+  sudo update-grub >/dev/null 2>&1
+  info "original settings saved in $BACKUP/grub.default"
+fi
+
+# ── done ────────────────────────────────────────────────────────────────────
+cat <<EOF
+
+${Y}■ ● ▲  Roamsa is installed.${N}
+
+   1. Log out (or reboot).
+   2. On the login screen, click your name, then the gear ⚙ bottom-right.
+   3. Choose ${BOLD}Roamsa${N}, type your password. Welcome home, Pankaj.
+
+   Handy keys inside Roamsa
+     tap Super ............ apps          Super+A ........ control centre
+     Ctrl+Shift+Esc ....... Pulse         Super+I ........ Studio (customise)
+     Super+Enter .......... terminal      Super+Q ........ close window
+     Super+L .............. lock          Super+W ........ shuffle wallpaper art
+
+   Something off?  Pick "Ubuntu" at the login screen to get back, then send
+   me ~/.local/share/hyprland/hyprland.log (or run: qs -c roamsa log).
+EOF

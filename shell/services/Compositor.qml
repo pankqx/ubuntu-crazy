@@ -55,8 +55,4 @@ Singleton {
     function next() { dispatch(`hl.dsp.focus({ workspace = "e+1" })`, "workspace e+1") }
     function prev() { dispatch(`hl.dsp.focus({ workspace = "e-1" })`, "workspace e-1") }
     function exit() { dispatch("hl.dsp.exit()", "exit") }
-    function setAnimationSpeed(level) {
-        // Hyprland itself follows the Studio motion setting too
-        Quickshell.execDetached(["sh", "-c", `${Quickshell.shellDir}/scripts/motion.sh ${level}`])
-    }
 }

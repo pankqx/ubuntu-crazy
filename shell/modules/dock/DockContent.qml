@@ -30,6 +30,8 @@ Item {
         return out
     }
 
+    property alias island: island
+
     Island {
         id: island
         anchors.bottom: parent.bottom

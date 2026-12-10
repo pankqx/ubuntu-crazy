@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Roamsa
+Comment=Bauhaus Play desktop — designed & built by K S Pankaj
+Exec=/usr/local/bin/roamsa-session
+TryExec=/usr/local/bin/roamsa-session
+Type=Application
+DesktopNames=Hyprland;Roamsa
+Keywords=roamsa;bauhaus;hyprland;
