@@ -7,6 +7,8 @@ import qs.services
 //   =  calculator     (=12*7+3)
 //   ?  web search     (?bauhaus posters)
 //   >  run a command  (>htop)
+//   !  ask Sentinel   (!why is my fan loud)
+//   $  craft a command with Sentinel, run only after you approve ($free disk space)
 Item {
     id: root
     property bool open: true
@@ -18,7 +20,9 @@ Item {
 
     readonly property string mode: query.startsWith("=") ? "calc"
                                  : query.startsWith("?") ? "web"
-                                 : query.startsWith(">") ? "run" : "apps"
+                                 : query.startsWith(">") ? "run"
+                                 : query.startsWith("!") ? "ask"
+                                 : query.startsWith("$") ? "craft" : "apps"
     readonly property var results: mode === "apps" ? Apps.search(query, category) : []
     readonly property string calcResult: {
         if (mode !== "calc") return ""
@@ -35,6 +39,8 @@ Item {
         if (mode === "calc") { if (calcResult) Launch.copy(calcResult) }
         else if (mode === "web") Launch.url("https://duckduckgo.com/?q=" + encodeURIComponent(query.slice(1).trim()))
         else if (mode === "run") Launch.terminal(query.slice(1).trim())
+        else if (mode === "ask") { const q = query.slice(1).trim(); if (q) { Panels.show("sentinel"); Ai.send(q) }; return }
+        else if (mode === "craft") { const q = query.slice(1).trim(); if (q) Ai.craftCommand(q); return }
         else if (results.length) Apps.launch(results[Math.min(selected, results.length - 1)])
         root.closeRequested()
     }
@@ -49,10 +55,25 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         MouseArea { anchors.fill: parent; onClicked: root.closeRequested() }
 
-        // giant faint shapes in the corners
-        Geo { kind: "circle"; width: 520; height: 520; x: -180; y: parent.height - 340; fill: Theme.alpha(Theme.red, 0.12) }
-        Geo { kind: "quarter"; width: 420; height: 420; x: parent.width - 420; y: 0; rotation: 90; fill: Theme.alpha(Theme.blue, 0.12) }
-        Geo { kind: "triangle"; width: 300; height: 260; x: parent.width - 360; y: parent.height - 300; fill: Theme.alpha(Theme.yellow, 0.18) }
+        // giant faint shapes in the corners (Bauhaus)
+        Geo { visible: !Theme.cyber; kind: "circle"; width: 520; height: 520; x: -180; y: parent.height - 340; fill: Theme.alpha(Theme.red, 0.12) }
+        Geo { visible: !Theme.cyber; kind: "quarter"; width: 420; height: 420; x: parent.width - 420; y: 0; rotation: 90; fill: Theme.alpha(Theme.blue, 0.12) }
+        Geo { visible: !Theme.cyber; kind: "triangle"; width: 300; height: 260; x: parent.width - 360; y: parent.height - 300; fill: Theme.alpha(Theme.yellow, 0.18) }
+        // OVERCLOCK: a targeting grid and a crosshair on the panel
+        Canvas {
+            visible: Theme.cyber
+            anchors.fill: parent
+            onWidthChanged: requestPaint()
+            onPaint: {
+                const c = getContext("2d"); c.reset()
+                c.strokeStyle = Theme.alpha(Theme.hero, 0.06); c.lineWidth = 1
+                for (let x = 0; x < width; x += 64) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, height); c.stroke() }
+                for (let y = 0; y < height; y += 64) { c.beginPath(); c.moveTo(0, y); c.lineTo(width, y); c.stroke() }
+                c.strokeStyle = Theme.alpha(Theme.hero, 0.25)
+                c.beginPath(); c.moveTo(width / 2, 0); c.lineTo(width / 2, 40); c.moveTo(width / 2, height - 40); c.lineTo(width / 2, height)
+                c.moveTo(0, height / 2); c.lineTo(40, height / 2); c.moveTo(width - 40, height / 2); c.lineTo(width, height / 2); c.stroke()
+            }
+        }
     }
 
     // ── the panel ───────────────────────────────────────────────────────────
@@ -77,24 +98,31 @@ Item {
             Mascot {
                 id: roo
                 s: 70
-                mood: root.mode === "calc" ? "surprised" : (root.query.length > 0 && root.results.length === 0 && root.mode === "apps" ? "busy" : "happy")
+                mood: root.mode === "ask" || root.mode === "craft" ? "thinking" : root.mode === "calc" ? "surprised" : (root.query.length > 0 && root.results.length === 0 && root.mode === "apps" ? "busy" : "happy")
                 visible: Settings.mascot
             }
             Column {
                 spacing: 10
                 anchors.verticalCenter: parent.verticalCenter
                 Txt {
-                    text: root.mode === "calc" ? "Let me do the maths."
+                    text: Theme.cyber
+                        ? (root.mode === "calc" ? "COMPUTE" : root.mode === "web" ? "WEB QUERY" : root.mode === "run" ? "EXECUTE IN KITTY"
+                           : root.mode === "ask" ? "ASK SENTINEL" : root.mode === "craft" ? "CRAFT A COMMAND" : "LAUNCH // OPERATOR " + Settings.userName.toUpperCase())
+                        : root.mode === "calc" ? "Let me do the maths."
                         : root.mode === "web" ? "Searching the web for you."
                         : root.mode === "run" ? "Running it in kitty."
+                        : root.mode === "ask" ? "Asking Sentinel."
+                        : root.mode === "craft" ? "Sentinel will write the command."
                         : "Hey " + Settings.userName + ", what are we opening?"
                     weight: Font.Bold
                     font.pixelSize: Theme.size.xl
+                    font.letterSpacing: Theme.cyber ? 3 : 0
+                    color: Theme.cyber ? Theme.hero : Theme.ink
                 }
                 Field {
                     id: field
                     width: panel.width - header.x * 2 - (roo.visible ? roo.width + header.spacing : 0) - panel.lift
-                    placeholder: "Search apps   ·   = maths   ·   ? web   ·   > command"
+                    placeholder: "Search apps   ·   = maths   ·   ? web   ·   > command   ·   ! ask AI   ·   $ craft"
                     onTextChanged: { root.query = text; root.selected = 0 }
                     onAccepted: root.activate()
                     onKeyPressed: e => {
@@ -132,15 +160,16 @@ Item {
                     readonly property bool on: root.category === modelData.key
                     height: 34
                     width: chipRow.implicitWidth + 22
-                    color: on ? Theme.accent(index) : Theme.surface
-                    border.color: Theme.outline
-                    border.width: 2
+                    color: Theme.cyber ? (on ? Theme.alpha(Theme.hero, 0.18) : "transparent") : on ? Theme.accent(index) : Theme.surface
+                    border.color: Theme.cyber ? (on ? Theme.hero : Theme.line) : Theme.outline
+                    border.width: Theme.cyber ? 1 : 2
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Row {
                         id: chipRow
                         anchors.centerIn: parent
                         spacing: 7
                         Geo {
+                            visible: !Theme.cyber
                             kind: modelData.shape
                             width: 12; height: 12
                             fill: on ? Theme.onColor(Theme.accent(index)) : Theme.accent(index)
@@ -148,9 +177,10 @@ Item {
                         }
                         Txt {
                             text: modelData.label
+                            caps: Theme.cyber
                             weight: Font.DemiBold
-                            font.pixelSize: Theme.size.sm
-                            color: on ? Theme.onColor(Theme.accent(index)) : Theme.ink
+                            font.pixelSize: Theme.cyber ? 11 : Theme.size.sm
+                            color: Theme.cyber ? (on ? Theme.hero : Theme.inkSoft) : on ? Theme.onColor(Theme.accent(index)) : Theme.ink
                         }
                     }
                     MouseArea {
@@ -206,9 +236,21 @@ Item {
                         radius: shapeKind === "circle" ? 36 : 0
                         readonly property string shapeKind: cellItem.index % 3 === 1 ? "circle" : "square"
                         color: Theme.shadow
-                        visible: cellItem.hot
+                        visible: cellItem.hot && !Theme.cyber
+                    }
+                    ChamferRect {
+                        visible: Theme.cyber
+                        width: 72; height: 72
+                        cut: 12
+                        brackets: cellItem.hot
+                        scanlines: false
+                        hot: cellItem.hot
+                        glow: cellItem.hot
+                        fill: cellItem.hot ? Theme.alpha(Theme.hero, 0.16) : Theme.alpha(Theme.bg, 0.6)
+                        stroke: Theme.alpha(Theme.hero, 0.3)
                     }
                     Geo {
+                        visible: !Theme.cyber
                         width: 72; height: 72
                         kind: cellItem.index % 3 === 1 ? "circle" : "square"
                         fill: cellItem.hot ? Theme.accent(cellItem.index) : Theme.surfaceAlt
@@ -232,6 +274,7 @@ Item {
                     text: cellItem.modelData.name
                     weight: cellItem.sel ? Font.Bold : Font.Medium
                     font.pixelSize: Theme.size.sm
+                    color: Theme.cyber && cellItem.hot ? Theme.hero : Theme.ink
                 }
                 MouseArea {
                     id: area
@@ -255,14 +298,18 @@ Item {
                 text: root.mode === "calc" ? (root.calcResult !== "" ? "= " + root.calcResult : "…")
                     : root.mode === "web" ? "↵  search “" + root.query.slice(1).trim() + "”"
                     : root.mode === "run" ? "↵  run  " + root.query.slice(1).trim()
+                    : root.mode === "ask" ? "↵  ask Sentinel" + (Ai.online ? "" : "  (no brain online)")
+                    : root.mode === "craft" ? "↵  write a command for: " + root.query.slice(1).trim()
                     : "Nothing called “" + root.query + "”"
                 weight: Font.Black
                 font.pixelSize: root.mode === "calc" ? Theme.size.hero : Theme.size.xl
-                color: root.mode === "calc" ? Theme.blue : Theme.ink
+                color: root.mode === "calc" ? (Theme.cyber ? Theme.hero : Theme.blue) : Theme.ink
             }
             Txt {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.mode === "calc" ? "Enter copies the answer" : root.mode === "apps" ? "Try = for maths or ? to search the web" : "Enter to go · Esc to close"
+                text: root.mode === "calc" ? "Enter copies the answer"
+                    : root.mode === "craft" ? "You'll see the command and its risk before anything runs"
+                    : root.mode === "apps" ? "Try = maths, ? web, ! ask Sentinel, $ craft a command" : "Enter to go · Esc to close"
                 color: Theme.inkSoft
             }
         }
@@ -276,8 +323,9 @@ Item {
             spacing: 12
             TButton { text: "Pulse"; icon: "pulse"; onClicked: { Panels.monitor = true; root.closeRequested() } }
             TButton { text: "Studio"; icon: "palette"; onClicked: { Panels.show("studio") } }
+            TButton { text: "Sentinel"; icon: "sparkle"; onClicked: { Panels.show("sentinel") } }
             TButton { text: "Lock"; icon: "lock"; onClicked: { root.closeRequested(); Session.lock() } }
-            TButton { text: "Power"; icon: "power"; tint: Theme.red; onClicked: Panels.show("power") }
+            TButton { text: "Power"; icon: "power"; tint: Theme.red; accent: Theme.danger; onClicked: Panels.show("power") }
         }
         Txt {
             anchors.right: parent.right
