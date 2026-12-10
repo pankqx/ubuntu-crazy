@@ -72,6 +72,13 @@ Then log out, click the gear ⚙ on the login screen, and choose **Roamsa**.
 
 `./uninstall.sh` puts everything back, including the boot settings.
 
+**Updating:** `git pull`. The shell reloads itself the moment its files
+change; run `hyprctl reload` to pick up Hyprland config changes.
+
+**If something looks wrong:** pick *Ubuntu* at the login screen to get back,
+then check `qs -c roamsa log` (the shell) and
+`~/.local/share/hyprland/hyprland.log` or `hyprctl configerrors` (Hyprland).
+
 ## Keys
 
 | Keys | Does |
