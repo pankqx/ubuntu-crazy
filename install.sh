@@ -125,6 +125,7 @@ info "pick it from the gear ⚙ on the login screen"
 # ── 5. boot animation ───────────────────────────────────────────────────────
 if [[ $BOOT == yes ]]; then
   step "Boot animation (Plymouth)"
+  sudo apt-get install -y -qq plymouth-label >/dev/null   # draws the disk-password prompt text
   if [[ ! -f "$BACKUP/plymouth.default" ]]; then
     readlink -f /etc/alternatives/default.plymouth 2>/dev/null > "$BACKUP/plymouth.default" || true
   fi
