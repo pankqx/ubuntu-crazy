@@ -1,0 +1,2 @@
+module Quickshell
+Singleton Singleton.qml

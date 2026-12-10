@@ -1,0 +1,19 @@
+import QtQuick
+import qs.config
+
+// Text in the Roamsa voice: Jost, tight, confident.
+Text {
+    property bool caps: false
+    property bool numeric: false
+    property int weight: Font.Medium
+
+    color: Theme.ink
+    font.family: numeric ? Theme.mono : Theme.font
+    font.pixelSize: Theme.size.md
+    font.weight: weight
+    font.capitalization: caps ? Font.AllUppercase : Font.MixedCase
+    font.letterSpacing: caps ? 1.6 : 0
+    renderType: Text.NativeRendering
+    elide: Text.ElideRight
+    verticalAlignment: Text.AlignVCenter
+}
