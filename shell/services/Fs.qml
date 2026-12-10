@@ -105,10 +105,30 @@ Singleton {
                            deb: "application-x-deb", sh: "application-x-shellscript", zip: "application-zip", iso: "application-x-cd-image" }[ext]
         return (specific && Quickshell.iconPath(specific, true)) || Quickshell.iconPath(mimeIcons[k], true) || ""
     }
-    // freedesktop thumbnail cache (filled by Nautilus/tumbler), if present
+    // freedesktop thumbnail cache (filled by Nautilus/tumbler). We only point
+    // an Image at thumbnails that exist, so missing ones don't spam the log.
+    property var thumbs: ({})            // "large/<md5>.png" → true
     function cachedThumb(path) {
-        const uri = "file://" + encodeURI(path)
-        return "file://" + home + "/.cache/thumbnails/large/" + Qt.md5(uri) + ".png"
+        const md5 = Qt.md5("file://" + encodeURI(path)) + ".png"
+        for (const size of ["large", "normal"])
+            if (thumbs[size + "/" + md5]) return "file://" + home + "/.cache/thumbnails/" + size + "/" + md5
+        return ""
+    }
+    function refreshThumbs() { thumbList.running = true }
+    Process {
+        id: thumbList
+        command: ["sh", "-c", "cd \"$HOME/.cache/thumbnails\" 2>/dev/null && ls -1 large normal 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = {}
+                let dir = ""
+                for (const l of text.split("\n")) {
+                    if (l.endsWith(":")) { dir = l.slice(0, -1); continue }
+                    if (l && dir) out[dir + "/" + l] = true
+                }
+                root.thumbs = out
+            }
+        }
     }
     function size(b) {
         if (b < 1024) return b + " B"

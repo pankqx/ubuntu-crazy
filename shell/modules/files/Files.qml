@@ -14,7 +14,7 @@ FloatingWindow {
     minimumSize: Qt.size(860, 560)
     color: Theme.bg
     onClosed: Panels.files = false
-    onVisibleChanged: if (!visible) Panels.files = false
+    onVisibleChanged: if (!visible) Panels.files = false; else Fs.refreshThumbs()
 
     FilesContent {
         id: content

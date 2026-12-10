@@ -72,10 +72,7 @@ QtObject {
         return (specific && "") || "" || ""
     }
     // freedesktop thumbnail cache (filled by Nautilus/tumbler), if present
-    function cachedThumb(path) {
-        const uri = "file://" + encodeURI(path)
-        return "file://" + home + "/.cache/thumbnails/large/" + Qt.md5(uri) + ".png"
-    }
+    function cachedThumb(path) { return "" }
     function size(b) {
         if (b < 1024) return b + " B"
         const u = ["KB", "MB", "GB", "TB"]
@@ -84,6 +81,8 @@ QtObject {
         return (b >= 100 ? Math.round(b) : b.toFixed(1)) + " " + u[i]
     }
 
+    property var thumbs: ({})
+    function refreshThumbs() {}
     function open(p) {}
     function openWith(p) {}
     function terminalHere(d) {}
