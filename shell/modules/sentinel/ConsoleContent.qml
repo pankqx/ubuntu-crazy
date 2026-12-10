@@ -48,15 +48,15 @@ Item {
         opacity: root.open ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         MouseArea { anchors.fill: parent; onClicked: root.closeRequested() }
-        Grid {
-            anchors.centerIn: parent
-            columns: Math.ceil(parent.width / 80); rows: Math.ceil(parent.height / 80)
-            Repeater {
-                model: parent.columns * parent.rows
-                Item { width: 80; height: 80
-                    Rectangle { width: 1; height: 80; color: Theme.alpha(Theme.hero, 0.05) }
-                    Rectangle { width: 80; height: 1; color: Theme.alpha(Theme.hero, 0.05) }
-                }
+        Canvas {
+            anchors.fill: parent
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onPaint: {
+                const c = getContext("2d"); c.reset()
+                c.strokeStyle = Theme.alpha(Theme.hero, 0.05); c.lineWidth = 1
+                for (let x = 0; x < width; x += 80) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, height); c.stroke() }
+                for (let y = 0; y < height; y += 80) { c.beginPath(); c.moveTo(0, y); c.lineTo(width, y); c.stroke() }
             }
         }
     }

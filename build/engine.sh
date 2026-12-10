@@ -100,11 +100,10 @@ fi
 if (( DO_APT )); then
   step "Adding the Hyprland package archive ($HYPRLAND_PPA)"
   sudo apt-get install -y -qq software-properties-common >/dev/null
-  if ! grep -Rqs "cppiber.*hyprland" /etc/apt/sources.list /etc/apt/sources.list.d/; then
-    sudo add-apt-repository -y "$HYPRLAND_PPA"
-  else
-    info "already added"
-  fi
+  # always (re)add it: after a release upgrade (24.04 → 26.04) Ubuntu leaves
+  # third-party archives switched off, and this switches it back on for the
+  # new release
+  sudo add-apt-repository -y "$HYPRLAND_PPA"
   sudo apt-get update -qq
 
   step "Installing Hyprland and desktop helpers"
