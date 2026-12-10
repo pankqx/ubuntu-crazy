@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
 # ┌──────────────────────────────────────────────────────────────────────────┐
 # │  ROAMSA · engine.sh                                                        │
-# │  Puts the engine under Roamsa on Ubuntu 24.04:                             │
+# │  Puts the engine under Roamsa:                                             │
 # │    1. Hyprland 0.57 (window manager + animations) from ppa:cppiber/hyprland │
-# │    2. Official Qt 6.10, kept privately in /opt/roamsa/qt                    │
+# │    2. Qt 6.10:  Ubuntu 26.04 → the system's own Qt 6.10 (apt)               │
+# │                 Ubuntu 24.04 → official Qt 6.10 kept in /opt/roamsa/qt      │
 # │    3. Quickshell (draws every Roamsa panel), compiled into /opt/roamsa      │
-# │  Your normal Ubuntu session and its Qt 6.4 are left alone.                 │
+# │  Your normal Ubuntu session is left alone.                                 │
 # │                                                    designed by K S Pankaj │
 # └──────────────────────────────────────────────────────────────────────────┘
 #
 #   ./build/engine.sh            install / resume
 #   ./build/engine.sh --no-apt   skip apt (for re-runs)
 #   JOBS=4 ./build/engine.sh     limit compile jobs
+#   ROAMSA_QT=private ./build/engine.sh   use the private Qt even on 26.04
 #
 # Finished steps leave a marker in /opt/roamsa/.built, so re-running after an
-# error picks up where it stopped.
+# error picks up where it stopped. Quickshell uses Qt's private API, so it is
+# tied to the exact Qt it was built with: when apt updates the system Qt,
+# run this again and it rebuilds Quickshell (roamsa-doctor tells you).
 
 set -Eeuo pipefail
 
@@ -42,8 +46,16 @@ die()  { printf '\n%s✖ %s%s\n' "$R" "$*" "$N" >&2; exit 1; }
 trap 'die "Stopped at line $LINENO. Logs: $LOGDIR — send me the newest one."' ERR
 
 . /etc/os-release
-[[ "${VERSION_ID:-}" == "24.04" ]] || info "Tuned for Ubuntu 24.04 (found ${PRETTY_NAME:-unknown}); continuing."
 [[ $EUID -ne 0 ]] || die "Run as your normal user (not sudo). It asks for your password when needed."
+# which Qt: the system one where it is new enough (26.04+), else a private copy
+case "${ROAMSA_QT:-auto}" in
+  system|private) QT_MODE="$ROAMSA_QT" ;;
+  *) case "${VERSION_ID:-}" in
+       24.04|22.04) QT_MODE=private ;;
+       *)           QT_MODE=system ;;
+     esac ;;
+esac
+info "${PRETTY_NAME:-Ubuntu} · Qt: $QT_MODE"
 mkdir -p "$WORK/src" "$LOGDIR"
 
 run_logged() { # LOGNAME CMD...
@@ -71,6 +83,19 @@ BUILD=(
   libxkbcommon-x11-0 libxcb-cursor0 libfontconfig1-dev libfreetype-dev
   libgl-dev libegl-dev
 )
+if [[ "$QT_MODE" == system ]]; then
+  # Ubuntu 26.04 ships Qt 6.10 with the private headers Quickshell needs
+  BUILD+=(
+    qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev
+    qt6-wayland-dev qt6-wayland-private-dev qt6-shadertools-dev qt6-svg-dev wayland-protocols
+  )
+  RUNTIME+=(
+    qml6-module-qtquick qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript
+    qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qtquick-layouts
+    qml6-module-qtquick-window qml6-module-qtquick-templates qml6-module-qtquick-controls
+    qml6-module-qt-labs-folderlistmodel qt6-svg-plugins qt6-image-formats-plugins
+  )
+fi
 
 if (( DO_APT )); then
   step "Adding the Hyprland package archive ($HYPRLAND_PPA)"
@@ -112,7 +137,10 @@ export PATH="$PREFIX/bin:$PREFIX/tools/venv/bin:$PATH"
 export PKG_CONFIG_PATH="$PREFIX/share/pkgconfig:$PREFIX/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 
 # ── 3. newer wayland-protocols (just XML files, installed privately) ────────
-if ! is_done "wayland-protocols-$WAYLAND_PROTOCOLS_TAG"; then
+sys_wp="$(pkg-config --modversion wayland-protocols 2>/dev/null || echo 0)"
+if [[ "$(printf '%s\n%s\n' "$WAYLAND_PROTOCOLS_TAG" "$sys_wp" | sort -V | head -n1)" == "$WAYLAND_PROTOCOLS_TAG" ]]; then
+  info "✓ wayland-protocols $sys_wp (system)"
+elif ! is_done "wayland-protocols-$WAYLAND_PROTOCOLS_TAG"; then
   step "Building wayland-protocols $WAYLAND_PROTOCOLS_TAG"
   src="$WORK/src/wayland-protocols"
   rm -rf "$src"
@@ -125,8 +153,18 @@ else
   info "✓ wayland-protocols"
 fi
 
-# ── 4. Qt (official binaries, via aqtinstall) ───────────────────────────────
+# ── 4. Qt ───────────────────────────────────────────────────────────────────
+if [[ "$QT_MODE" == system ]]; then
+  QT_DIR=""
+  QT_HAVE="$( (qtpaths6 --qt-version || /usr/lib/qt6/bin/qtpaths --qt-version) 2>/dev/null | head -n1 || true)"
+  [[ -n "$QT_HAVE" ]] || die "System Qt 6 not found (qt6-base-dev). Try: ROAMSA_QT=private ./build/engine.sh"
+  if [[ "$(printf '%s\n%s\n' 6.6 "$QT_HAVE" | sort -V | head -n1)" != 6.6 ]]; then
+    die "System Qt $QT_HAVE is too old for Quickshell. Run: ROAMSA_QT=private ./build/engine.sh"
+  fi
+  info "✓ Qt $QT_HAVE (system)"
+else
 QT_DIR="$PREFIX/qt/$QT_VERSION/gcc_64"
+QT_HAVE="$QT_VERSION"
 if ! is_done "qt-$QT_VERSION"; then
   step "Downloading Qt $QT_VERSION (official build, ~1 GB — the slow bit)"
   run_logged qt aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 \
@@ -137,10 +175,12 @@ if ! is_done "qt-$QT_VERSION"; then
 else
   info "✓ Qt $QT_VERSION"
 fi
+fi
 
-# ── 5. Quickshell ───────────────────────────────────────────────────────────
-if ! is_done "quickshell-$QUICKSHELL_TAG"; then
-  step "Compiling Quickshell $QUICKSHELL_TAG"
+# ── 5. Quickshell (rebuilt whenever its Qt changes) ─────────────────────────
+QS_MARK="quickshell-$QUICKSHELL_TAG-qt$QT_HAVE-$QT_MODE"
+if ! is_done "$QS_MARK"; then
+  step "Compiling Quickshell $QUICKSHELL_TAG against Qt $QT_HAVE"
   src="$WORK/src/quickshell"
   rm -rf "$src"
   git clone -q --depth 1 --branch "$QUICKSHELL_TAG" \
@@ -148,14 +188,16 @@ if ! is_done "quickshell-$QUICKSHELL_TAG"; then
   run_logged quickshell cmake -S "$src" -B "$src/_build" -G Ninja \
       -DCMAKE_BUILD_TYPE=RelWithDebInfo \
       -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_INSTALL_LIBDIR=lib \
-      -DCMAKE_PREFIX_PATH="$QT_DIR;$PREFIX" \
-      -DCMAKE_INSTALL_RPATH="$QT_DIR/lib;$PREFIX/lib" \
+      -DCMAKE_PREFIX_PATH="${QT_DIR:+$QT_DIR;}$PREFIX" \
+      -DCMAKE_INSTALL_RPATH="${QT_DIR:+$QT_DIR/lib;}$PREFIX/lib" \
       -DINSTALL_QML_PREFIX=lib/qt6/qml \
       -DDISTRIBUTOR="Roamsa (github.com/pankqx/ubuntu-crazy)" \
       -DCRASH_HANDLER=OFF -DUSE_JEMALLOC=ON -DI3=OFF
   run_logged quickshell cmake --build "$src/_build" -j "$JOBS"
   run_logged quickshell cmake --install "$src/_build"
-  mark_done "quickshell-$QUICKSHELL_TAG"
+  rm -f "$PREFIX"/.built/quickshell-*
+  mark_done "$QS_MARK"
+  echo "$QT_HAVE $QT_MODE" > "$PREFIX/.built/qt-of-quickshell"
 else
   info "✓ Quickshell"
 fi

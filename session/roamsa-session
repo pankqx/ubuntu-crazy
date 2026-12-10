@@ -7,6 +7,9 @@ export XDG_SESSION_DESKTOP=Roamsa
 export XDG_SESSION_TYPE=wayland
 export HYPRLAND_CONFIG="$HOME/.config/roamsa/hypr/hyprland.lua"
 export PATH="/opt/roamsa/bin:$HOME/.local/bin:$PATH"
+# Quickshell's own QML modules live in the Roamsa prefix
+export QML_IMPORT_PATH="/opt/roamsa/lib/qt6/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+export ROAMSA_SESSION=1
 
 # GTK apps wear the Roamsa theme in this session only (GNOME keeps its own)
 if grep -qs '"dark": *true' "$HOME/.config/roamsa/settings.json"; then
