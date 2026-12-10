@@ -27,7 +27,7 @@ Item {
 
     Repeater {
         id: cols
-        model: Math.ceil(root.width / root.colW)
+        model: Math.max(0, Math.ceil(root.width / root.colW))
         Item {
             id: col
             required property int index

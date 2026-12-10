@@ -113,8 +113,11 @@ Singleton {
     // ── the deep brain (bin/roamsa-deep) ────────────────────────────────────
     function deepStart() {
         root.deepStarting = true
+        giveUp.restart()
         Quickshell.execDetached(["roamsa-deep", "start"])
     }
+    // loading 13 GB can take a while; stop waiting after ~3.5 minutes
+    Timer { id: giveUp; interval: 210000; onTriggered: root.deepStarting = false }
     function deepStop() {
         root.deepStarting = false
         root.deepOnline = false
