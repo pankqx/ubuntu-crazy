@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# roamsa-files [PATH]: open Roamsa Files (at PATH). Outside the Roamsa
+# session, or if the shell isn't running, it falls back to Nautilus.
+target="${1:-$HOME}"
+case "$target" in file://*) target=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1][7:]))' "$target") ;; esac
+[[ -d "$target" ]] || target=$(dirname -- "$target")
+target=$(realpath -- "$target" 2>/dev/null || echo "$HOME")
+QS=/opt/roamsa/bin/qs
+command -v "$QS" >/dev/null || QS=qs
+if [[ "${XDG_SESSION_DESKTOP:-}" == Roamsa ]] && "$QS" -c roamsa ipc call roamsa files "$target" 2>/dev/null; then
+  exit 0
+fi
+exec nautilus --new-window "$target"

@@ -16,6 +16,7 @@ IpcHandler {
     function pulse(): void { Panels.toggle("pulse") }
     function studio(): void { Panels.toggle("studio") }
     function sentinel(): void { Panels.toggle("sentinel") }
+    function files(path: string): void { Panels.files = true; if (path) Panels.filesPath = path }
     function ask(question: string): void { Panels.show("sentinel"); Ai.send(question) }
     function explain(subject: string): void { Ai.explain(subject) }
     function summarize(path: string): void { Ai.summarize(path) }

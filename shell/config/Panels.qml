@@ -12,6 +12,8 @@ Singleton {
     property string open: ""          // "", "launcher", "control", "power"
     property bool monitor: false      // Roamsa Pulse window
     property bool studio: false       // Roamsa Studio window
+    property bool files: false        // Roamsa Files window
+    property string filesPath: ""     // set to open Files at a folder
     property string osd: ""           // "", "volume", "mute", "brightness"
     property real osdValue: 0
 
@@ -23,11 +25,13 @@ Singleton {
     function show(name) {
         if (name === "studio") { studio = true; open = ""; return }
         if (name === "pulse") { monitor = true; open = ""; return }
+        if (name === "files") { files = true; open = ""; return }
         open = name
     }
     function toggle(name) {
         if (name === "studio") { studio = !studio; return }
         if (name === "pulse") { monitor = !monitor; return }
+        if (name === "files") { files = !files; return }
         if (open === name) { open = ""; return }
         if (lastAutoClosed === name && Date.now() - lastAutoClosedAt < 300) return
         open = name

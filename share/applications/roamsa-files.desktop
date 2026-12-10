@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Roamsa Files
+Comment=Browse and manage your files
+Exec=roamsa-files %U
+Icon=roamsa-files
+Terminal=false
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+Keywords=roamsa;overclock;

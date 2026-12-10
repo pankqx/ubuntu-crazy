@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Roamsa Pulse
+Comment=Task manager: CPU, GPU, memory, disks, processes
+Exec=sh -c "/opt/roamsa/bin/qs -c roamsa ipc call roamsa pulse"
+Icon=roamsa-pulse
+Terminal=false
+Categories=System;Monitor;
+OnlyShowIn=Hyprland;
+Keywords=roamsa;overclock;

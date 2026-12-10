@@ -94,6 +94,25 @@ Canvas {
         "sort":     (c) => { poly(c, [7, 3, 12, 10, 2, 10]); poly(c, [17, 21, 22, 14, 12, 14]) },
         "camera":   (c) => { c.strokeRect(2.5, 7, 19, 13); c.fillRect(8, 4, 8, 3); ring(c, 12, 13.5, 3.6) },
         "notes":    (c, ink, acc) => { c.strokeRect(4, 3, 16, 18); line(c, [8, 9, 16, 9]); line(c, [8, 13, 16, 13]); c.fillStyle = acc; c.fillRect(8, 16, 5, 2.4) },
-        "shapes":   (c, ink, acc) => { dot(c, 8, 8, 5); c.fillStyle = acc; c.fillRect(12, 12, 9, 9); c.fillStyle = ink; poly(c, [5, 21, 9, 14, 13, 21]) }
+        "shapes":   (c, ink, acc) => { dot(c, 8, 8, 5); c.fillStyle = acc; c.fillRect(12, 12, 9, 9); c.fillStyle = ink; poly(c, [5, 21, 9, 14, 13, 21]) },
+        // ── files ─────────────────────────────────────────────────────────
+        "home":     (c, ink, acc) => { line(c, [3, 11, 12, 3, 21, 11]); line(c, [5.5, 9.5, 5.5, 21, 18.5, 21, 18.5, 9.5]); c.fillStyle = acc; c.fillRect(10, 14, 4, 7) },
+        "desktop":  (c, ink, acc) => { c.strokeRect(2.5, 4, 19, 12); line(c, [8, 21, 16, 21]); line(c, [12, 16, 12, 21]); c.fillStyle = acc; c.fillRect(5.5, 7, 4, 3) },
+        "download": (c, ink, acc) => { line(c, [12, 3, 12, 15]); line(c, [6.5, 10, 12, 15.5, 17.5, 10]); c.fillStyle = acc; c.fillRect(4, 18.5, 16, 2.6) },
+        "trash":    (c, ink, acc) => { line(c, [3, 6, 21, 6]); line(c, [9, 6, 9, 3, 15, 3, 15, 6]); line(c, [5.5, 6, 6.5, 21, 17.5, 21, 18.5, 6]); line(c, [10, 10, 10, 17]); line(c, [14, 10, 14, 17]) },
+        "grid":     (c) => { c.strokeRect(3.5, 3.5, 7, 7); c.strokeRect(13.5, 3.5, 7, 7); c.strokeRect(3.5, 13.5, 7, 7); c.strokeRect(13.5, 13.5, 7, 7) },
+        "list":     (c, ink, acc) => { c.fillStyle = acc; c.fillRect(3, 5, 3, 3); c.fillRect(3, 11, 3, 3); c.fillRect(3, 17, 3, 3); line(c, [9, 6.5, 21, 6.5]); line(c, [9, 12.5, 21, 12.5]); line(c, [9, 18.5, 21, 18.5]) },
+        "back":     (c) => { line(c, [14, 5, 7, 12, 14, 19]); line(c, [7, 12, 20, 12]) },
+        "forward":  (c) => { line(c, [10, 5, 17, 12, 10, 19]); line(c, [4, 12, 17, 12]) },
+        "up":       (c) => { line(c, [5, 11, 12, 4, 19, 11]); line(c, [12, 4, 12, 20]) },
+        "copy":     (c, ink, acc) => { c.strokeRect(8, 8, 12, 13); line(c, [5, 16, 4, 16, 4, 3, 16, 3, 16, 5]) },
+        "cut":      (c, ink, acc) => { ring(c, 6.5, 17.5, 3); ring(c, 17.5, 17.5, 3); line(c, [8.5, 15, 18, 3]); line(c, [15.5, 15, 6, 3]) },
+        "paste":    (c, ink, acc) => { c.strokeRect(4.5, 5, 15, 16.5); c.fillStyle = acc; c.fillRect(8.5, 3, 7, 4); line(c, [8, 12, 16, 12]); line(c, [8, 16, 13, 16]) },
+        "edit":     (c, ink, acc) => { line(c, [4, 20, 5, 15, 16, 4, 20, 8, 9, 19, 4, 20]); c.fillStyle = acc; poly(c, [4, 20, 5, 15, 9, 19]) },
+        "drive":    (c, ink, acc) => { c.strokeRect(2.5, 7, 19, 10); c.fillStyle = acc; dot(c, 17.5, 12, 1.8); line(c, [5.5, 12, 12, 12]) },
+        "star":     (c, ink, acc) => { poly(c, [12, 2.5, 14.6, 9, 21.5, 9.3, 16.1, 13.6, 18, 20.5, 12, 16.5, 6, 20.5, 7.9, 13.6, 2.5, 9.3, 9.4, 9]) },
+        "folder-line": (c, ink, acc) => { c.fillStyle = Qt.rgba(acc.r, acc.g, acc.b, 0.14); poly(c, [2, 5, 9, 5, 11, 8, 22, 8, 22, 20, 2, 20]); line(c, [2, 5, 9, 5, 11, 8, 22, 8, 22, 20, 2, 20, 2, 5]); c.fillStyle = acc; c.fillRect(4, 10.5, 6, 1.6) },
+        "file":     (c, ink, acc) => { line(c, [5, 2.5, 14, 2.5, 19, 7.5, 19, 21.5, 5, 21.5, 5, 2.5]); line(c, [14, 2.5, 14, 7.5, 19, 7.5]) },
+        "hidden":   (c, ink, acc) => { c.beginPath(); c.moveTo(2, 12); c.quadraticCurveTo(12, 2, 22, 12); c.quadraticCurveTo(12, 22, 2, 12); c.stroke(); dot(c, 12, 12, 3); line(c, [4, 20, 20, 4]) }
     })
 }

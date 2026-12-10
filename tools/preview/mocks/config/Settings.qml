@@ -14,6 +14,8 @@ QtObject {
     property bool aiDeepEnabled: true
     property bool aiOpsFeed: true
     property int aiOpsMinutes: 5
+    property string filesView: "grid"
+    property bool filesHidden: false
     property string palette: "primary"
     property bool dark: false
     property int heroAccent: 2

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Roamsa Studio
+Comment=Skins, neon, wallpapers, motion, Sentinel
+Exec=sh -c "/opt/roamsa/bin/qs -c roamsa ipc call roamsa studio"
+Icon=roamsa-studio
+Terminal=false
+Categories=Settings;DesktopSettings;
+OnlyShowIn=Hyprland;
+Keywords=roamsa;overclock;

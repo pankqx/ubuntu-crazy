@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sentinel
+Comment=Talk to the local AI core
+Exec=sh -c "/opt/roamsa/bin/qs -c roamsa ipc call roamsa sentinel"
+Icon=roamsa-sentinel
+Terminal=false
+Categories=Utility;
+OnlyShowIn=Hyprland;
+Keywords=roamsa;overclock;

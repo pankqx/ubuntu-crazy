@@ -9,7 +9,7 @@
 
 local QS       = "/opt/roamsa/bin/qs -c roamsa"
 local terminal = "kitty"
-local files    = "nautilus --new-window"
+local files    = "roamsa-files"       -- Roamsa Files (falls back to Nautilus)
 
 -- call the shell (see shell/modules/Ipc.qml for every command)
 local function roamsa(cmd)

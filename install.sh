@@ -104,6 +104,11 @@ mkdir -p "$HOME/.config/roamsa/hypr"
 link "$REPO/config/hypr/hyprland.lua" "$HOME/.config/roamsa/hypr/hyprland.lua"
 for f in "$REPO"/bin/*; do link "$f" "$HOME/.local/bin/$(basename "$f")"; done
 link "$REPO/config/gtk/Roamsa" "$HOME/.local/share/themes/Roamsa"
+# app entries (Files, Pulse, Studio, Sentinel) and their icons, for any launcher
+mkdir -p "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/scalable/apps"
+for f in "$REPO"/share/applications/*.desktop; do link "$f" "$HOME/.local/share/applications/$(basename "$f")"; done
+for f in "$REPO"/share/icons/hicolor/scalable/apps/*.svg; do link "$f" "$HOME/.local/share/icons/hicolor/scalable/apps/$(basename "$f")"; done
+if command -v update-desktop-database >/dev/null; then update-desktop-database -q "$HOME/.local/share/applications" || true; fi
 info "shell → ~/.config/quickshell/roamsa"
 info "Hyprland → ~/.config/roamsa/hypr/hyprland.lua"
 

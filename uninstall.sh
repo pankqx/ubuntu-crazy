@@ -50,6 +50,12 @@ done
 for f in "$REPO"/bin/*; do
   l="$HOME/.local/bin/$(basename "$f")"; [[ -L "$l" ]] && rm -f "$l"
 done
+for f in "$REPO"/share/applications/*.desktop; do
+  l="$HOME/.local/share/applications/$(basename "$f")"; [[ -L "$l" ]] && rm -f "$l"
+done
+for f in "$REPO"/share/icons/hicolor/scalable/apps/*.svg; do
+  l="$HOME/.local/share/icons/hicolor/scalable/apps/$(basename "$f")"; [[ -L "$l" ]] && rm -f "$l"
+done
 rm -rf "$HOME/.local/share/fonts/roamsa"; fc-cache -f "$HOME/.local/share/fonts" >/dev/null || true
 sed -i '/# Roamsa colours (from Roamsa Studio)/d; /include roamsa-theme.conf/d' "$HOME/.config/kitty/kitty.conf" 2>/dev/null || true
 

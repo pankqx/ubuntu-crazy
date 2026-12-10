@@ -23,6 +23,7 @@ import qs.modules.pulse
 import qs.modules.studio
 import qs.modules.hud
 import qs.modules.sentinel
+import qs.modules.files
 
 ShellRoot {
     Wallpaper {}
@@ -39,6 +40,7 @@ ShellRoot {
     Pulse {}
     Studio {}
     SentinelConsole {}
+    Files {}
     Ipc {}
 
     // wake the services that must run from the start

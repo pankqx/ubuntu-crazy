@@ -20,6 +20,8 @@ Singleton {
     property alias aiDeepEnabled:     adapter.aiDeepEnabled
     property alias aiOpsFeed:         adapter.aiOpsFeed
     property alias aiOpsMinutes:      adapter.aiOpsMinutes
+    property alias filesView:         adapter.filesView
+    property alias filesHidden:       adapter.filesHidden
     property alias palette:           adapter.palette
     property alias dark:              adapter.dark
     property alias heroAccent:        adapter.heroAccent
@@ -64,6 +66,8 @@ Singleton {
             property bool aiDeepEnabled: true
             property bool aiOpsFeed: true
             property int aiOpsMinutes: 5
+            property string filesView: "grid"       // grid | list
+            property bool filesHidden: false
             property string palette: "primary"
             property bool dark: false
             property int heroAccent: 2
