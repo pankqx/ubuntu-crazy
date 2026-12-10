@@ -18,16 +18,18 @@ sudo -v
 say "Removing the login-screen session"
 sudo rm -f /usr/share/wayland-sessions/roamsa.desktop /usr/local/bin/roamsa-session
 
-if [[ -d /usr/share/plymouth/themes/roamsa ]]; then
+if compgen -G "/usr/share/plymouth/themes/roamsa*" >/dev/null; then
   say "Restoring the original boot animation"
   prev="$(cat "$BACKUP/plymouth.default" 2>/dev/null || true)"
-  sudo update-alternatives --quiet --remove default.plymouth /usr/share/plymouth/themes/roamsa/roamsa.plymouth || true
+  for t in /usr/share/plymouth/themes/roamsa*; do
+    sudo update-alternatives --quiet --remove default.plymouth "$t/$(basename "$t").plymouth" || true
+  done
   if [[ -n "$prev" && -f "$prev" ]]; then
     sudo update-alternatives --quiet --set default.plymouth "$prev" || true
   else
     sudo update-alternatives --quiet --auto default.plymouth || true
   fi
-  sudo rm -rf /usr/share/plymouth/themes/roamsa
+  sudo rm -rf /usr/share/plymouth/themes/roamsa /usr/share/plymouth/themes/roamsa-overclock-*
   sudo update-initramfs -u >/dev/null
 fi
 

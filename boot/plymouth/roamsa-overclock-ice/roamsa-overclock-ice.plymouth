@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Roamsa OVERCLOCK (Ice)
+Description=OVERCLOCK boot screen: hex reactor, glitch wordmark and a live boot feed — designed & built by K S Pankaj
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/roamsa-overclock-ice
+ScriptFile=/usr/share/plymouth/themes/roamsa-overclock-ice/roamsa-overclock-ice.script

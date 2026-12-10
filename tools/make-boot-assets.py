@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Draw the PNG pieces for the Roamsa boot animation (Plymouth) and GRUB menu.
+"""Draw the PNG pieces for the Roamsa boot animations (Plymouth) and GRUB menu.
 
     python3 tools/make-boot-assets.py
 
-Shapes, wordmark and credit line are drawn with Qt (PySide6), so they use the
-exact Roamsa colours and fonts. Re-run after changing the palette.
+Two boot screens:
+  boot/plymouth/roamsa                    Bauhaus Play: bouncing shapes
+  boot/plymouth/roamsa-overclock-<neon>   OVERCLOCK: hex reactor + boot feed,
+                                          one folder per neon (ice, toxic, crimson),
+                                          script filled from templates/overclock.script.in
+
+Everything is drawn with Qt (PySide6), so it uses the exact Roamsa colours and
+fonts. Re-run after changing a palette.
 """
+import math
 import os
 import sys
 from pathlib import Path
@@ -17,6 +24,12 @@ from PySide6.QtGui import (QGuiApplication, QImage, QPainter, QColor, QPen,  # n
 
 ROOT = Path(__file__).resolve().parents[1]
 PLY = ROOT / "boot" / "plymouth" / "roamsa"
+PLY_ROOT = ROOT / "boot" / "plymouth"
+NEONS = {   # same values as shell/config/Theme.qml
+    "ice":     {"c1": "#00E5FF", "c2": "#FFB020", "c3": "#2D6BFF", "c4": "#FF3B6B", "bg": "#03060A", "ink": "#DCF9FF", "soft": "#7397AC"},
+    "toxic":   {"c1": "#C6FF00", "c2": "#FF2BD6", "c3": "#7A5CFF", "c4": "#FF3B3B", "bg": "#040603", "ink": "#F1FFD9", "soft": "#8CA06A"},
+    "crimson": {"c1": "#FF1E3C", "c2": "#FF7A1A", "c3": "#C9CED6", "c4": "#FF0050", "bg": "#060304", "ink": "#FFE6EA", "soft": "#A8767E"},
+}
 GRUB = ROOT / "boot" / "grub" / "roamsa"
 
 RED, YELLOW, BLUE, GREEN = "#E5322D", "#F7C21B", "#1E4FD6", "#14A37F"
@@ -69,6 +82,103 @@ def solid(w, h, color):
     return img
 
 
+def alpha(c, a):
+    q = QColor(c)
+    q.setAlphaF(a)
+    return q
+
+
+def hexagon(cx, cy, r, rot=0.0):
+    return QPolygonF([QPointF(cx + r * math.cos(rot + k * math.pi / 3), cy + r * math.sin(rot + k * math.pi / 3)) for k in range(6)])
+
+
+def glow_pen(p, color, width, passes=((10, 0.10), (5, 0.25))):
+    """Stroke helper: wide faint passes first, then the crisp line."""
+    return [(QPen(alpha(color, a), width + extra, Qt.SolidLine, Qt.FlatCap, Qt.MiterJoin)) for extra, a in passes] + \
+           [QPen(QColor(color), width, Qt.SolidLine, Qt.FlatCap, Qt.MiterJoin)]
+
+
+def overclock(neon, pal):
+    out = PLY_ROOT / f"roamsa-overclock-{neon}"
+    out.mkdir(parents=True, exist_ok=True)
+    c1, c2, c3, c4, ink = pal["c1"], pal["c2"], pal["c3"], pal["c4"], pal["ink"]
+    N = 420
+    # ticks ring
+    img, p = canvas(N, N)
+    for k in range(72):
+        a = k * math.tau / 72
+        r0, r1 = N / 2 - 8, N / 2 - (26 if k % 6 == 0 else 16)
+        p.setPen(QPen(alpha(c1, 0.9 if k % 6 == 0 else 0.45), 3 if k % 6 == 0 else 2))
+        p.drawLine(QPointF(N / 2 + r0 * math.cos(a), N / 2 + r0 * math.sin(a)), QPointF(N / 2 + r1 * math.cos(a), N / 2 + r1 * math.sin(a)))
+    p.end(); img.save(str(out / "ticks.png"))
+    # outer hex: broken into 6 segments with gaps
+    img, p = canvas(N, N)
+    for pen in glow_pen(p, c1, 4):
+        p.setPen(pen)
+        hx = hexagon(N / 2, N / 2, 150, math.pi / 6)
+        for k in range(6):
+            a, b = hx[k], hx[(k + 1) % 6]
+            p.drawLine(QPointF(a.x() + (b.x() - a.x()) * 0.08, a.y() + (b.y() - a.y()) * 0.08),
+                       QPointF(a.x() + (b.x() - a.x()) * 0.78, a.y() + (b.y() - a.y()) * 0.78))
+    p.end(); img.save(str(out / "hex_outer.png"))
+    # inner hex, second colour, with a notch
+    img, p = canvas(N, N)
+    for pen in glow_pen(p, c2, 3):
+        p.setPen(pen)
+        p.setBrush(Qt.NoBrush)
+        p.drawPolygon(hexagon(N / 2, N / 2, 96))
+    p.setBrush(QColor(c2)); p.setPen(Qt.NoPen)
+    p.drawRect(QRectF(N / 2 + 96 - 6, N / 2 - 10, 12, 20))
+    p.end(); img.save(str(out / "hex_inner.png"))
+    # core: filled hex with a bright eye
+    img, p = canvas(200, 200)
+    p.setPen(QPen(alpha(c1, 0.2), 14)); p.setBrush(alpha(c1, 0.25)); p.drawPolygon(hexagon(100, 100, 56, math.pi / 6))
+    p.setPen(QPen(QColor(c1), 3)); p.setBrush(alpha(c1, 0.35)); p.drawPolygon(hexagon(100, 100, 56, math.pi / 6))
+    p.setPen(Qt.NoPen); p.setBrush(QColor(ink)); p.drawEllipse(QPointF(100, 100), 16, 16)
+    p.setBrush(QColor(c1)); p.drawEllipse(QPointF(100, 100), 7, 7)
+    p.end(); img.save(str(out / "core.png"))
+    # pulse ring
+    img, p = canvas(N, N)
+    p.setPen(QPen(QColor(c1), 3)); p.setBrush(Qt.NoBrush); p.drawEllipse(QPointF(N / 2, N / 2), N / 2 - 6, N / 2 - 6)
+    p.end(); img.save(str(out / "pulse.png"))
+    # wordmark + glitch ghosts
+    text_image("OVERCLOCK", "Chakra Petch", 84, c1, spacing=18).save(str(out / "wordmark.png"))
+    text_image("OVERCLOCK", "Chakra Petch", 84, c4, spacing=18).save(str(out / "wordmark_a.png"))
+    text_image("OVERCLOCK", "Chakra Petch", 84, c3, spacing=18).save(str(out / "wordmark_b.png"))
+    text_image("ROAMSA  //  DESIGNED & BUILT BY K S PANKAJ", "JetBrains Mono", 18, pal["soft"], QFont.DemiBold, 2).save(str(out / "credit.png"))
+    # corner brackets, one per corner (drawn, not rotated, so they stay crisp)
+    for name, (hx, vy) in {"tl": (0, 0), "tr": (60, 0), "br": (60, 60), "bl": (0, 60)}.items():
+        img, p = canvas(64, 64)
+        p.setPen(Qt.NoPen); p.setBrush(QColor(c1))
+        p.drawRect(QRectF(0, vy, 64, 4)); p.drawRect(QRectF(hx, 0, 4, 64))
+        p.end(); img.save(str(out / f"corner_{name}.png"))
+    # progress segments
+    solid(14, 12, c1).save(str(out / "seg_on.png"))
+    solid(14, 12, alpha(c1, 0.15).name(QColor.HexArgb)).save(str(out / "seg_off.png"))
+    # password box + bullet
+    img, p = canvas(560, 76)
+    p.setBrush(alpha(pal["bg"], 0.9)); p.setPen(QPen(QColor(c1), 2))
+    p.drawPolygon(QPolygonF([QPointF(16, 2), QPointF(558, 2), QPointF(558, 60), QPointF(542, 74), QPointF(2, 74), QPointF(2, 18)]))
+    p.end(); img.save(str(out / "box.png"))
+    solid(16, 16, c1).save(str(out / "bullet.png"))
+
+    def rgb(c):
+        q = QColor(c)
+        return f"{q.redF():.3f}, {q.greenF():.3f}, {q.blueF():.3f}"
+    script = (PLY_ROOT / "templates" / "overclock.script.in").read_text()
+    for k, v in {"@NEON@": neon, "@BG@": rgb(pal["bg"]), "@NEON_RGB@": rgb(c1), "@INK_RGB@": rgb(ink), "@ALERT_RGB@": rgb(c4)}.items():
+        script = script.replace(k, v)
+    (out / f"roamsa-overclock-{neon}.script").write_text(script)
+    (out / f"roamsa-overclock-{neon}.plymouth").write_text(
+        "[Plymouth Theme]\n"
+        f"Name=Roamsa OVERCLOCK ({neon.title()})\n"
+        "Description=OVERCLOCK boot screen: hex reactor, glitch wordmark and a live boot feed — designed & built by K S Pankaj\n"
+        "ModuleName=script\n\n[script]\n"
+        f"ImageDir=/usr/share/plymouth/themes/roamsa-overclock-{neon}\n"
+        f"ScriptFile=/usr/share/plymouth/themes/roamsa-overclock-{neon}/roamsa-overclock-{neon}.script\n")
+    return out
+
+
 def main():
     app = QGuiApplication(sys.argv[:1])  # noqa: F841
     for f in (ROOT / "assets" / "fonts").glob("*.ttf"):
@@ -97,7 +207,9 @@ def main():
     # GRUB: selection bar pieces + small shapes for the menu
     for name, col in (("select_c", YELLOW), ("select_w", YELLOW), ("select_e", YELLOW)):
         solid(8, 44, col).save(str(GRUB / f"{name}.png"))
-    print("boot assets written to", PLY, "and", GRUB)
+    for neon, pal in NEONS.items():
+        overclock(neon, pal)
+    print("boot assets written to", PLY, "the three OVERCLOCK neons, and", GRUB)
 
 
 if __name__ == "__main__":

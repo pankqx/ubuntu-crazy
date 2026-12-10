@@ -8,6 +8,7 @@
 #   ./install.sh --yes         say yes to the boot animation, no to the menu
 #   ./install.sh --boot        also install the boot animation (no question)
 #   ./install.sh --grub        also install the GRUB boot menu theme
+#   ./install.sh --boot-style bauhaus|overclock   which boot animation (default: your skin)
 #   ./install.sh --no-boot     skip all boot changes
 #   ./install.sh --skip-engine only (re)link the desktop files — fast re-run
 #
@@ -36,7 +37,7 @@ ask() { # ask "question" default(y/n)
   [[ ${ans,,} == y* ]]
 }
 
-DO_ENGINE=1; BOOT=ask; GRUBMENU=ask
+DO_ENGINE=1; BOOT=ask; GRUBMENU=ask; BOOTSTYLE=auto
 for a in "$@"; do
   case "$a" in
     --skip-engine) DO_ENGINE=0 ;;
@@ -44,6 +45,8 @@ for a in "$@"; do
     --boot)    BOOT=yes ;;
     --grub)    GRUBMENU=yes ;;
     --no-boot) BOOT=no; GRUBMENU=no ;;
+    --boot-style=*) BOOTSTYLE="${a#*=}" ;;
+    --boot-style) die "use --boot-style=bauhaus or --boot-style=overclock" ;;
     -h|--help) sed -n 2,15p "$0"; exit 0 ;;
     *) die "Unknown option $a (see --help)" ;;
   esac
@@ -66,7 +69,7 @@ EOF
 # ── questions first, so the long part can run unattended ────────────────────
 if [[ $BOOT == ask ]]; then
   echo
-  ask "Install the Roamsa boot animation (shapes bouncing while Ubuntu boots)?" y && BOOT=yes || BOOT=no
+  ask "Install the Roamsa boot animation (the OVERCLOCK reactor, or Bauhaus shapes, while Ubuntu boots)?" y && BOOT=yes || BOOT=no
 fi
 if [[ $GRUBMENU == ask ]]; then
   ask "Show a Roamsa boot menu for 3 seconds at power-on? (Ubuntu normally hides it)" n && GRUBMENU=yes || GRUBMENU=no
@@ -161,11 +164,23 @@ if [[ $BOOT == yes ]]; then
   if [[ ! -f "$BACKUP/plymouth.default" ]]; then
     readlink -f /etc/alternatives/default.plymouth 2>/dev/null > "$BACKUP/plymouth.default" || true
   fi
-  sudo rm -rf /usr/share/plymouth/themes/roamsa
-  sudo cp -r "$REPO/boot/plymouth/roamsa" /usr/share/plymouth/themes/roamsa
+  # which one: the skin you use (OVERCLOCK unless settings say Bauhaus), in your neon
+  SETTINGS="$HOME/.config/roamsa/settings.json"
+  if [[ $BOOTSTYLE == auto ]]; then
+    if grep -qs '"skin": *"bauhaus"' "$SETTINGS"; then BOOTSTYLE=bauhaus; else BOOTSTYLE=overclock; fi
+  fi
+  if [[ $BOOTSTYLE == overclock ]]; then
+    NEON=$(grep -oE '"neon": *"(ice|toxic|crimson)"' "$SETTINGS" 2>/dev/null | grep -oE 'ice|toxic|crimson' || true)
+    THEME="roamsa-overclock-${NEON:-ice}"
+  else
+    THEME="roamsa"
+  fi
+  sudo rm -rf /usr/share/plymouth/themes/roamsa /usr/share/plymouth/themes/roamsa-overclock-*
+  sudo cp -r "$REPO/boot/plymouth/$THEME" "/usr/share/plymouth/themes/$THEME"
   sudo update-alternatives --quiet --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
-       /usr/share/plymouth/themes/roamsa/roamsa.plymouth 100
-  sudo update-alternatives --quiet --set default.plymouth /usr/share/plymouth/themes/roamsa/roamsa.plymouth
+       "/usr/share/plymouth/themes/$THEME/$THEME.plymouth" 100
+  sudo update-alternatives --quiet --set default.plymouth "/usr/share/plymouth/themes/$THEME/$THEME.plymouth"
+  info "boot screen: $THEME"
   info "rebuilding the boot image (about a minute)…"
   sudo update-initramfs -u >/dev/null
   grep -q "splash" /proc/cmdline || warn "your kernel line has no 'splash', so the animation won't show. Add it in /etc/default/grub."

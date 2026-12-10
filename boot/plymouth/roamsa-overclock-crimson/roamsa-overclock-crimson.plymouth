@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Roamsa OVERCLOCK (Crimson)
+Description=OVERCLOCK boot screen: hex reactor, glitch wordmark and a live boot feed — designed & built by K S Pankaj
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/roamsa-overclock-crimson
+ScriptFile=/usr/share/plymouth/themes/roamsa-overclock-crimson/roamsa-overclock-crimson.script
