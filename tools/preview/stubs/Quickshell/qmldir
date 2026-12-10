@@ -1,2 +1,3 @@
 module Quickshell
 Singleton Singleton.qml
+singleton Quickshell Quickshell.qml

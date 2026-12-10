@@ -48,8 +48,10 @@ Singleton {
         return Object.values(groups)
     }
 
+    // Hyprland 0.57+ only speaks Lua (and `usingLua` isn't known until the
+    // first IPC reply), so always send the Lua form
     function dispatch(lua, legacy) {
-        Hyprland.dispatch(Hyprland.usingLua ? lua : legacy)
+        Hyprland.dispatch(lua)
     }
     function goTo(id) { dispatch(`hl.dsp.focus({ workspace = ${id} })`, `workspace ${id}`) }
     function next() { dispatch(`hl.dsp.focus({ workspace = "e+1" })`, "workspace e+1") }

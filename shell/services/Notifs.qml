@@ -12,6 +12,8 @@ Singleton {
     readonly property var history: server.trackedNotifications.values
     property var popups: []
     readonly property int count: history.length
+    // diffing model, so existing toasts keep their state when a new one arrives
+    readonly property ScriptModel popupModel: ScriptModel { values: root.popups }
     signal arrived(var notification)
 
     function dismiss(n) { popups = popups.filter(p => p !== n); n.dismiss() }
@@ -29,6 +31,8 @@ Singleton {
 
         onNotification: n => {
             n.tracked = true
+            // if the app withdraws it, take the toast down too
+            n.closed.connect(() => root.hidePopup(n))
             root.arrived(n)
             if (!Settings.dnd || n.urgency === NotificationUrgency.Critical) {
                 root.popups = [n].concat(root.popups).slice(0, 4)

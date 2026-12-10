@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 
 // One notification. Urgency picks the shape on the left:
@@ -37,7 +38,7 @@ Island {
         anchors.rightMargin: 34
         y: 12
         width: 48; height: 48
-        source: root.n ? (root.n.image || root.n.appIcon || "") : ""
+        source: root.n ? (root.n.image || (root.n.appIcon ? Quickshell.iconPath(root.n.appIcon, true) : "")) : ""
         fillMode: Image.PreserveAspectCrop
         visible: status === Image.Ready && !root.compact
     }

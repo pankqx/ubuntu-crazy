@@ -11,7 +11,7 @@ Column {
     width: 400
 
     Repeater {
-        model: Notifs.popups
+        model: Notifs.popupModel
         Item {
             id: wrap
             required property var modelData

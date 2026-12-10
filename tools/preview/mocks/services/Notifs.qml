@@ -8,6 +8,7 @@ QtObject {
         { appName: "Roamsa", summary: "Theme switched to Albers", body: "Squares that change colour beside each other.", urgency: 0, appIcon: "", image: "" }
     ]
     property var popups: [history[0], history[1]]
+    property var popupModel: popups
     property int count: history.length
     function dismiss(n) {}
     function hidePopup(n) {}

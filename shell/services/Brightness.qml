@@ -14,8 +14,7 @@ Singleton {
     function set(v) {
         v = Math.max(0.02, Math.min(1, v))
         root.value = v
-        setter.command = ["brightnessctl", "-q", "set", Math.round(v * 100) + "%"]
-        setter.running = true
+        Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(v * 100) + "%"])
         Panels.flashOsd("brightness", v)
     }
     function step(d) { set(value + d) }
@@ -34,8 +33,6 @@ Singleton {
             }
         }
     }
-
-    Process { id: setter }
 
     Timer {
         interval: 4000; running: true; repeat: true; triggeredOnStart: true

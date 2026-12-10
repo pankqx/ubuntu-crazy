@@ -24,8 +24,22 @@ local defaults = {
     ink = "121212", hero = "1E4FD6", dark = false,
     gaps = 10, border = 3, motion = "play",
 }
-local ok, saved = pcall(require, "theme")
-if not ok or type(saved) ~= "table" then saved = {} end
+-- read theme.lua directly (not with `require`): Hyprland watches required files
+-- and would do a full reload on every Studio change
+local function loadSaved()
+    local okHome, home = pcall(function() return os.getenv("HOME") end)
+    if okHome and home and loadfile then
+        local chunk = loadfile(home .. "/.config/roamsa/hypr/theme.lua")
+        if chunk then
+            local ok, t = pcall(chunk)
+            if ok and type(t) == "table" then return t end
+        end
+        return {}
+    end
+    local ok, t = pcall(require, "theme")
+    return (ok and type(t) == "table") and t or {}
+end
+local saved = loadSaved()
 for k, v in pairs(defaults) do
     if saved[k] == nil then saved[k] = v end
 end
@@ -77,7 +91,7 @@ hl.config({
         sensitivity = 0,
         touchpad = {
             natural_scroll = true,
-            ["tap-to-click"] = true,
+            tap_to_click = true,
         },
     },
     dwindle = { preserve_split = true },
@@ -88,6 +102,7 @@ hl.config({
         animate_manual_resizes = true,
         focus_on_activate = true,
         middle_click_paste = true,
+        allow_session_lock_restore = true,  -- a restarted shell can take the lock back
     },
     ecosystem = {
         no_update_news = true,
