@@ -13,7 +13,7 @@ Item {
 
     readonly property real cx: width / 2
     readonly property real cy: height / 2
-    readonly property real rad: Math.min(width, height) * 0.36
+    readonly property real rad: Math.min(width, height) * 0.33
     readonly property real load: Math.max(0.05, Stats.cpu)
 
     Rectangle { anchors.fill: parent; color: Theme.bg }
@@ -153,7 +153,7 @@ Item {
         ]
         Column {
             required property var modelData
-            readonly property real d: root.rad * 1.18
+            readonly property real d: root.rad * 1.12
             x: root.cx + Math.cos(modelData.a * Math.PI / 180) * d - (modelData.a === 180 ? width : modelData.a === 0 ? 0 : width / 2)
             y: root.cy + Math.sin(modelData.a * Math.PI / 180) * d - (modelData.a === -90 ? height : modelData.a === 90 ? 0 : height / 2)
             spacing: 2
