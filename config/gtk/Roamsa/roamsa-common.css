@@ -1,0 +1,67 @@
+/* ── Roamsa · Bauhaus touches shared by GTK 3 and GTK 4 ───────────────────
+   Square corners, thick ink outlines, hard offset shadows, primary colours.
+   Only used inside the Roamsa session (GTK_THEME=Roamsa). */
+
+* { border-radius: 0; }
+
+button, .button {
+  border: 2px solid @roamsa_ink;
+  background-image: none;
+  background-color: @roamsa_surface;
+  box-shadow: 3px 3px 0 0 @roamsa_ink;
+  color: @roamsa_ink;
+  font-weight: 600;
+}
+button:hover, .button:hover { background-color: @roamsa_yellow; color: #121212; }
+button:active, button:checked, .button:active { background-color: @roamsa_blue; color: #ffffff; box-shadow: none; }
+button.flat, headerbar button.titlebutton, button.image-button.flat { border-color: transparent; box-shadow: none; background-color: transparent; }
+button.flat:hover { background-color: alpha(@roamsa_yellow, 0.6); }
+button.suggested-action { background-color: @roamsa_blue; color: #ffffff; }
+button.destructive-action { background-color: @roamsa_red; color: #ffffff; }
+
+headerbar, .titlebar {
+  background-image: none;
+  background-color: @roamsa_bg;
+  border-bottom: 3px solid @roamsa_ink;
+  box-shadow: none;
+}
+
+entry, spinbutton, textview, .view text {
+  border-radius: 0;
+}
+entry, spinbutton { border: 2px solid @roamsa_ink; box-shadow: none; }
+entry:focus, spinbutton:focus { border-color: @roamsa_blue; box-shadow: inset 0 0 0 1px @roamsa_blue; }
+
+switch { border: 2px solid @roamsa_ink; background-color: @roamsa_sunk; }
+switch:checked { background-color: @roamsa_blue; }
+switch slider { border-radius: 0; border: 2px solid @roamsa_ink; background-color: @roamsa_surface; box-shadow: none; }
+
+check { border: 2px solid @roamsa_ink; }
+check:checked { background-color: @roamsa_red; color: #ffffff; }
+radio { border-radius: 999px; border: 2px solid @roamsa_ink; }
+radio:checked { background-color: @roamsa_yellow; color: #121212; }
+
+scale trough, progressbar trough { border-radius: 0; border: 2px solid @roamsa_ink; background-color: @roamsa_sunk; min-height: 8px; }
+scale highlight, progressbar progress { border-radius: 0; background-color: @roamsa_red; }
+scale slider { border-radius: 0; border: 2px solid @roamsa_ink; background-color: @roamsa_surface; box-shadow: 2px 2px 0 0 @roamsa_ink; }
+
+scrollbar slider { border-radius: 0; background-color: alpha(@roamsa_ink, 0.7); min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background-color: @roamsa_blue; }
+
+tooltip, tooltip.background { background-color: #121212; color: #F1EFEA; border-radius: 0; box-shadow: none; }
+popover > contents, popover.background > contents, menu, .menu, .context-menu {
+  border-radius: 0;
+  border: 2px solid @roamsa_ink;
+  box-shadow: 4px 4px 0 0 @roamsa_ink;
+}
+notebook > header tab:checked { box-shadow: inset 0 -4px @roamsa_red; }
+*:selected, selection, .view:selected, row:selected { background-color: @roamsa_blue; color: #ffffff; }
+
+/* Adwaita's own rules are more specific than `*`, so restate the important bits */
+button, entry, spinbutton, switch, switch slider, check, scale trough, scale slider,
+progressbar trough, progressbar progress, popover, menu, tooltip, notebook > header tab,
+combobox button, .linked > button, headerbar, scrollbar slider { border-radius: 0; }
+checkbutton check:checked, treeview check:checked, check:checked { background-image: none; background-color: @roamsa_red; border-color: @roamsa_ink; color: #ffffff; }
+checkbutton check, check { background-image: none; }
+radiobutton radio:checked, radio:checked { background-image: none; background-color: @roamsa_yellow; border-color: @roamsa_ink; color: #121212; }
+switch:checked, switch:checked:hover { background-image: none; background-color: @roamsa_blue; border-color: @roamsa_ink; }

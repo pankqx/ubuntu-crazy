@@ -8,6 +8,13 @@ export XDG_SESSION_TYPE=wayland
 export HYPRLAND_CONFIG="$HOME/.config/roamsa/hypr/hyprland.lua"
 export PATH="/opt/roamsa/bin:$HOME/.local/bin:$PATH"
 
+# GTK apps wear the Roamsa theme in this session only (GNOME keeps its own)
+if grep -qs '"dark": *true' "$HOME/.config/roamsa/settings.json"; then
+    export GTK_THEME=Roamsa:dark
+else
+    export GTK_THEME=Roamsa
+fi
+
 # Optional overrides live here (see docs). Example: ROAMSA_GPU=external
 [ -f "$HOME/.config/roamsa/session.env" ] && . "$HOME/.config/roamsa/session.env"
 

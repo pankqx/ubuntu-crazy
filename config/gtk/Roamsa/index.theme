@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Roamsa
+Comment=Bauhaus Play GTK theme for the Roamsa session
+
+[X-GNOME-Metatheme]
+GtkTheme=Roamsa

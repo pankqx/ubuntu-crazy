@@ -42,5 +42,6 @@ ShellRoot {
         HyprSync.lastDark       // Hyprland / kitty / GTK colour sync
         Notifs.count            // become the notification daemon
         Stats.cpu               // start the vitals stream for the bar
+        Sounds.lastOpen         // little UI sounds
     }
 }

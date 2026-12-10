@@ -59,7 +59,7 @@ RUNTIME=(
   hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
   kitty wl-clipboard grim slurp brightnessctl playerctl libnotify-bin
   pipewire wireplumber pipewire-pulse upower power-profiles-daemon bluez
-  network-manager polkitd python3 jq fonts-noto-color-emoji
+  network-manager polkitd python3 jq fonts-noto-color-emoji pipewire-bin
   qt6-wayland libjemalloc2 xdg-user-dirs papirus-icon-theme policykit-1-gnome
   libglib2.0-bin nautilus gnome-calculator pavucontrol grub-common fontconfig
 )

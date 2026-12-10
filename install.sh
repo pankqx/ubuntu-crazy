@@ -103,6 +103,7 @@ link "$REPO/shell" "$HOME/.config/quickshell/roamsa"
 mkdir -p "$HOME/.config/roamsa/hypr"
 link "$REPO/config/hypr/hyprland.lua" "$HOME/.config/roamsa/hypr/hyprland.lua"
 for f in "$REPO"/bin/*; do link "$f" "$HOME/.local/bin/$(basename "$f")"; done
+link "$REPO/config/gtk/Roamsa" "$HOME/.local/share/themes/Roamsa"
 info "shell → ~/.config/quickshell/roamsa"
 info "Hyprland → ~/.config/roamsa/hypr/hyprland.lua"
 

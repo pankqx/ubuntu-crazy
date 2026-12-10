@@ -1,0 +1,19 @@
+/* Roamsa GTK 4 theme (night) — designed & built by K S Pankaj */
+@import url("resource:///org/gtk/libgtk/theme/Default/gtk-dark.css");
+@define-color roamsa_bg #0F1013;
+@define-color roamsa_surface #1A1B20;
+@define-color roamsa_sunk #131418;
+@define-color roamsa_ink #F1EFEA;
+@define-color roamsa_red #E5322D;
+@define-color roamsa_yellow #F7C21B;
+@define-color roamsa_blue #1E4FD6;
+@define-color theme_bg_color #0F1013;
+@define-color theme_base_color #1A1B20;
+@define-color theme_fg_color #F1EFEA;
+@define-color theme_selected_bg_color #1E4FD6;
+@define-color accent_bg_color #1E4FD6;
+@define-color accent_color #1E4FD6;
+@define-color window_bg_color #0F1013;
+@define-color view_bg_color #1A1B20;
+@define-color headerbar_bg_color #0F1013;
+@import url("../roamsa-common.css");

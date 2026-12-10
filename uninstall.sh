@@ -39,7 +39,7 @@ if [[ -f "$BACKUP/grub.default" ]]; then
 fi
 
 say "Removing links and fonts"
-for l in "$HOME/.config/quickshell/roamsa" "$HOME/.config/roamsa/hypr/hyprland.lua"; do
+for l in "$HOME/.config/quickshell/roamsa" "$HOME/.config/roamsa/hypr/hyprland.lua" "$HOME/.local/share/themes/Roamsa"; do
   [[ -L "$l" ]] && rm -f "$l"
 done
 for f in "$REPO"/bin/*; do

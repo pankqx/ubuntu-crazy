@@ -1,0 +1,19 @@
+/* Roamsa GTK 4 theme — designed & built by K S Pankaj */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-light.css");
+@define-color roamsa_bg #F1EFEA;
+@define-color roamsa_surface #FFFFFF;
+@define-color roamsa_sunk #D9D5CC;
+@define-color roamsa_ink #121212;
+@define-color roamsa_red #E5322D;
+@define-color roamsa_yellow #F7C21B;
+@define-color roamsa_blue #1E4FD6;
+@define-color theme_bg_color #F1EFEA;
+@define-color theme_base_color #FFFFFF;
+@define-color theme_fg_color #121212;
+@define-color theme_selected_bg_color #1E4FD6;
+@define-color accent_bg_color #1E4FD6;
+@define-color accent_color #1E4FD6;
+@define-color window_bg_color #F1EFEA;
+@define-color view_bg_color #FFFFFF;
+@define-color headerbar_bg_color #F1EFEA;
+@import url("../roamsa-common.css");
