@@ -49,11 +49,22 @@ Item {
             Toggle { checked: root.onlyMine; onToggled: c => root.onlyMine = c; anchors.verticalCenter: parent.verticalCenter }
             Txt { text: "Only my apps"; anchors.verticalCenter: parent.verticalCenter }
         }
-        Item { width: Math.max(0, tools.width - parent.width * 0.42 - 520); height: 1 }
+        Item { width: Math.max(0, tools.width - parent.width * 0.42 - (Settings.aiEnabled ? 680 : 520)); height: 1 }
+        // ask Sentinel what this process is and whether it is safe to end
+        TButton {
+            text: "Explain"
+            icon: "sparkle"
+            visible: Settings.aiEnabled && !!root.selected
+            onClicked: {
+                const p = root.selected
+                Ai.explain(`process "${p.name}" (pid ${p.pid}, user ${p.user}, state ${p.state}), CPU ${(p.cpu * 100).toFixed(1)}%, `
+                         + `memory ${Stats.bytes(p.rss)}, ${p.threads} threads, command: ${p.cmd}`)
+            }
+        }
         TButton {
             text: root.confirmKill ? "Sure? Force kill" : "Force kill"
             icon: "kill"
-            tint: root.confirmKill ? Theme.red : Theme.surface
+            tint: root.confirmKill ? Theme.danger : Theme.surface
             visible: !!root.selected
             onClicked: {
                 if (!root.confirmKill) { root.confirmKill = true; return }
@@ -64,7 +75,7 @@ Item {
             text: "End task"
             icon: "close"
             active: !!root.selected
-            activeColor: Theme.red
+            activeColor: Theme.danger
             onClicked: if (root.selected) Stats.kill(root.selectedPid, false)
         }
     }
@@ -76,7 +87,9 @@ Item {
         anchors.topMargin: 14
         width: parent.width
         height: 38
-        color: Theme.ink
+        color: Theme.cyber ? Theme.alpha(Theme.hero, 0.1) : Theme.ink
+        border.color: Theme.cyber ? Theme.alpha(Theme.hero, 0.4) : "transparent"
+        border.width: Theme.cyber ? 1 : 0
         Row {
             anchors.fill: parent
             anchors.leftMargin: 12
@@ -89,12 +102,12 @@ Item {
                     Row {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
-                        Txt { text: modelData.label; caps: true; color: Theme.bg; weight: Font.Bold; font.pixelSize: Theme.size.xs }
+                        Txt { text: modelData.label; caps: true; color: Theme.cyber ? Theme.hero : Theme.bg; weight: Font.Bold; font.pixelSize: Theme.size.xs }
                         Geo {
                             visible: root.sortKey === modelData.key
                             kind: "triangle"; width: 10; height: 9
                             rotation: root.desc ? 180 : 0
-                            fill: Theme.yellow
+                            fill: Theme.cyber ? Theme.hero : Theme.yellow
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }

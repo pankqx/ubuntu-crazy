@@ -26,8 +26,8 @@ Rectangle {
         width: 232
         height: parent.height
         color: Theme.surface
-        border.color: Theme.outline
-        border.width: Theme.stroke
+        border.color: Theme.cyber ? Theme.line : Theme.outline
+        border.width: Theme.cyber ? 1 : Theme.stroke
 
         Column {
             x: 20; y: 22
@@ -36,12 +36,12 @@ Rectangle {
             Row {
                 spacing: 4
                 Repeater {
-                    model: ["square", "circle", "triangle"]
-                    Geo { required property string modelData; required property int index; kind: modelData; width: 14; height: 14; fill: Theme.accent(index) }
+                    model: Theme.cyber ? ["hex", "hex", "hex"] : ["square", "circle", "triangle"]
+                    Geo { required property string modelData; required property int index; kind: modelData; width: 14; height: Theme.cyber ? 12 : 14; fill: Theme.cyber ? Theme.alpha(Theme.hero, 1 - index * 0.3) : Theme.accent(index) }
                 }
             }
-            Txt { text: "Pulse"; font.family: Theme.display; font.pixelSize: 34 }
-            Txt { text: "Roamsa task manager"; color: Theme.inkSoft; font.pixelSize: Theme.size.sm }
+            Txt { text: Theme.cyber ? "PULSE" : "Pulse"; font.family: Theme.display; font.pixelSize: 34; weight: Font.Bold; font.letterSpacing: Theme.cyber ? 5 : 0; color: Theme.cyber ? Theme.hero : Theme.ink }
+            Txt { text: Theme.cyber ? "SYSTEM MONITOR // LIVE" : "Roamsa task manager"; color: Theme.inkSoft; numeric: Theme.cyber; font.pixelSize: Theme.cyber ? 11 : Theme.size.sm }
         }
 
         Column {
@@ -58,15 +58,20 @@ Rectangle {
                     width: side.width; height: 50
                     Rectangle {
                         x: 12; width: parent.width - 24; height: parent.height
-                        color: nav.on ? Theme.accent(nav.index) : (navMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-                        border.color: nav.on ? Theme.outline : "transparent"
-                        border.width: Theme.stroke
+                        color: Theme.cyber ? (nav.on ? Theme.alpha(Theme.hero, 0.14) : navMouse.containsMouse ? Theme.alpha(Theme.hero, 0.05) : "transparent")
+                                           : nav.on ? Theme.accent(nav.index) : (navMouse.containsMouse ? Theme.surfaceAlt : "transparent")
+                        border.color: Theme.cyber ? (nav.on ? Theme.alpha(Theme.hero, 0.5) : "transparent") : nav.on ? Theme.outline : "transparent"
+                        border.width: Theme.cyber ? 1 : Theme.stroke
+                        // OVERCLOCK: a lit edge on the active page
+                        Rectangle { visible: Theme.cyber && nav.on; width: 3; height: parent.height; color: Theme.hero }
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Row {
                             x: 14
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 12
+                            Txt { visible: Theme.cyber; text: String(nav.index + 1).padStart(2, "0"); numeric: true; font.pixelSize: 11; color: nav.on ? Theme.hero : Theme.inkFaint; anchors.verticalCenter: parent.verticalCenter }
                             Geo {
+                                visible: !Theme.cyber
                                 kind: nav.modelData.shape
                                 width: 16; height: 16
                                 fill: nav.on ? Theme.onColor(Theme.accent(nav.index)) : Theme.accent(nav.index)
@@ -74,7 +79,7 @@ Rectangle {
                                 rotation: nav.on ? 0 : -90
                                 Behavior on rotation { NumberAnimation { duration: Theme.med; easing.type: Easing.OutBack; easing.overshoot: 3 } }
                             }
-                            Txt { text: nav.modelData.label; weight: nav.on ? Font.Bold : Font.Medium; color: nav.on ? Theme.onColor(Theme.accent(nav.index)) : Theme.ink }
+                            Txt { text: nav.modelData.label; caps: Theme.cyber; weight: nav.on ? Font.Bold : Font.Medium; color: Theme.cyber ? (nav.on ? Theme.hero : Theme.ink) : nav.on ? Theme.onColor(Theme.accent(nav.index)) : Theme.ink }
                         }
                     }
                     MouseArea { id: navMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.page = nav.modelData.key }
