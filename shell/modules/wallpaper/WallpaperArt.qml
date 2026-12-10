@@ -6,7 +6,8 @@ import qs.config
 Item {
     id: root
     clip: true
-    property string style: Settings.wallpaper
+    // each skin keeps its own wallpaper choice
+    property string style: Theme.cyber ? Settings.wallpaperCyber : Settings.wallpaper
     property int seed: Settings.wallpaperSeed
     property bool animated: Settings.wallpaperAnimated
 
@@ -14,18 +15,28 @@ Item {
         "composition": artTiles,
         "orbit": artOrbit,
         "grid": artGrid,
-        "bloom": artBloom
+        "bloom": artBloom,
+        "hexradar": artHexRadar,
+        "circuit": artCircuit,
+        "datarain": artDataRain,
+        "reactor": artReactor
     })
+    readonly property var bauhausStyles: ["composition", "orbit", "grid", "bloom"]
+    readonly property var cyberStyles: ["hexradar", "circuit", "datarain", "reactor"]
 
     Component { id: artTiles; ArtTiles { seed: root.seed; animated: root.animated } }
     Component { id: artOrbit; ArtOrbit { seed: root.seed; animated: root.animated } }
     Component { id: artGrid;  ArtGrid  { seed: root.seed; animated: root.animated } }
     Component { id: artBloom; ArtBloom { seed: root.seed; animated: root.animated } }
+    Component { id: artHexRadar; ArtHexRadar { seed: root.seed; animated: root.animated } }
+    Component { id: artCircuit;  ArtCircuit  { seed: root.seed; animated: root.animated } }
+    Component { id: artDataRain; ArtDataRain { seed: root.seed; animated: root.animated } }
+    Component { id: artReactor;  ArtReactor  { seed: root.seed; animated: root.animated } }
 
     Loader {
         id: current
         anchors.fill: parent
-        sourceComponent: root.styles[root.style] ?? artTiles
+        sourceComponent: root.styles[root.style] ?? (Theme.cyber ? artHexRadar : artTiles)
     }
 
     // cross-fade cover when the composition changes
