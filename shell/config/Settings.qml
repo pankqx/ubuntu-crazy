@@ -80,8 +80,8 @@ Singleton {
             property bool mascot: true
             property bool clock24: false
             property string userName: "Pankaj"
-            property var pinnedApps: ["org.gnome.Nautilus", "firefox_firefox", "firefox", "kitty",
-                                      "code", "org.gnome.TextEditor", "roamsa-pulse"]
+            property var pinnedApps: ["roamsa-files", "firefox_firefox", "firefox", "kitty",
+                                      "code", "plevel", "roamsa-sentinel", "roamsa-pulse"]
             property bool dnd: false
             property int gaps: 10
             property int borderSize: 3
