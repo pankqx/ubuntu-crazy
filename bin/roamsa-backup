@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# roamsa-backup: copy your whole home folder onto another disk, safely.
+#
+#   roamsa-backup                      list your disks and show how to use it
+#   roamsa-backup /media/$USER/DISK    copy everything there, then check the copy
+#
+# COPY ONLY: nothing in your home folder is moved, changed or deleted.
+# Running it again later only copies what is new or changed.
+# Skipped (all of it can be rebuilt): ~/.cache, the Trash, and Sentinel's
+# downloaded 13 GB deep-brain model. Other disks mounted inside your home
+# folder are skipped too (-x), so the backup never copies into itself.
+set -euo pipefail
+
+say()  { printf '\033[1;36m▸\033[0m %s\n' "$*"; }
+ok()   { printf '\033[1;32m✓\033[0m %s\n' "$*"; }
+die()  { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; exit 1; }
+human() { numfmt --to=iec --suffix=B "$1"; }
+
+if [[ $# -lt 1 ]]; then
+  echo "Your disks (the backup disk must NOT be the one mounted at /):"
+  echo
+  lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS -e 7
+  echo
+  echo "1. Open Files and click the 1 TB disk in the sidebar (or Other Locations) so it mounts."
+  echo "   If Ubuntu offers to FORMAT it, stop: that would erase that disk."
+  echo "2. Run:  roamsa-backup /media/$USER/<the disk's name>"
+  exit 1
+fi
+
+command -v rsync >/dev/null || die "rsync is missing. Install it with: sudo apt install rsync"
+
+target="${1%/}"
+[[ -d "$target" ]] || die "$target doesn't exist. Is the disk mounted? (open it in Files first)"
+[[ -w "$target" ]] || die "Can't write to $target. Try: sudo chown $USER: \"$target\""
+
+# never back up onto the disk you're backing up
+if [[ "$(stat -c %d "$target")" == "$(stat -c %d "$HOME")" ]]; then
+  die "$target is on the same disk as your home folder. Pick the other SSD (see: roamsa-backup)."
+fi
+
+fs="$(findmnt -no FSTYPE --target "$target" || echo unknown)"
+dest="$target/home-backup-$USER"
+EXCLUDES=(--exclude=/.cache/ --exclude=/.local/share/Trash/ --exclude=/.local/share/roamsa/deep/)
+
+# Linux disks keep everything (permissions, links); Windows-style disks
+# (NTFS, exFAT) can't, so there we copy files and dates only
+case "$fs" in
+  ext4|ext3|ext2|btrfs|xfs|f2fs) OPTS=(-aHX -x) ;;
+  ntfs|ntfs3|fuseblk|exfat)      OPTS=(-rt -x --modify-window=2 --no-links) ;;
+  vfat|msdos) die "That disk is FAT32, which can't hold files over 4 GB. Ask before reformatting it." ;;
+  *)                             OPTS=(-rt -x --modify-window=2) ;;
+esac
+
+say "Measuring your home folder…"
+need=$(du -sbx --exclude=.cache --exclude=Trash --exclude=deep "$HOME" 2>/dev/null | cut -f1)
+have=$(df -B1 --output=avail "$target" | tail -1 | tr -d ' ')
+say "Home folder: $(human "$need")   ·   free on $target: $(human "$have")   ·   disk type: $fs"
+(( have > need + ${ROAMSA_BACKUP_SLACK:-1073741824} )) || die "Not enough free space on $target (need $(human "$need") plus 1 GB to spare)."
+
+mkdir -p "$dest"
+say "Copying to $dest  (copy only; your originals stay where they are)"
+rsync "${OPTS[@]}" --info=progress2 --human-readable "${EXCLUDES[@]}" "$HOME/" "$dest/"
+ok "Copy finished."
+
+# compare every file's bytes with the original; prints the ones that differ
+differ() {
+  rsync "${OPTS[@]}" --checksum --dry-run --out-format='%n' "${EXCLUDES[@]}" "$HOME/" "$dest/" 2>/dev/null \
+    | grep -v -e '/$' -e '^skipping non-regular file' || true
+}
+say "Checking every file against the original (byte by byte; this takes a while)…"
+mismatch=$(differ)
+if [[ -n "$mismatch" ]]; then
+  say "$(echo "$mismatch" | wc -l) file(s) differ; copying those again, byte-checked…"
+  rsync "${OPTS[@]}" --checksum "${EXCLUDES[@]}" "$HOME/" "$dest/"
+  mismatch=$(differ)
+fi
+# app files under hidden folders (browser profiles, editors…) can change while
+# their apps run; your own files (photos, documents…) must match exactly
+mine=$(echo "$mismatch" | grep -v -e '^$' -e '^\.' || true)
+apps=$(echo "$mismatch" | grep -e '^\.' || true)
+if [[ -n "$mine" ]]; then
+  echo "$mine" | head -20
+  die "$(echo "$mine" | wc -l) of your files still differ from the backup. Don't upgrade yet; send this output to Claude."
+fi
+if [[ -n "$apps" ]]; then
+  say "$(echo "$apps" | wc -l) app file(s) changed while copying (apps were running). Close your apps and run again to catch them."
+fi
+ok "Every one of your files matches the original."
+
+count() { find "$1" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.webp' \
+  -o -iname '*.gif' -o -iname '*.raw' -o -iname '*.dng' -o -iname '*.mp4' -o -iname '*.mov' -o -iname '*.mkv' \) \
+  -not -path "$1/.cache/*" -not -path "$1/.local/share/Trash/*" 2>/dev/null | wc -l; }
+src_n=$(count "$HOME"); dst_n=$(count "$dest")
+ok "Photos and videos: $src_n in your home, $dst_n in the backup."
+(( dst_n >= src_n )) || die "The backup has fewer photos/videos than your home. Don't upgrade yet; send this output to Claude."
+
+echo
+ok "Your files are safe in: $dest"
+echo "  Open it in Files and look at a few photos to be sure. Then the upgrade can't touch them:"
+echo "  an Ubuntu upgrade only changes the disk Ubuntu lives on."
