@@ -57,10 +57,18 @@ case "$fs" in
 esac
 
 say "Measuring your home folder…"
-need=$(du -sbx --exclude=.cache --exclude=Trash --exclude=deep "$HOME" 2>/dev/null | cut -f1)
+# Space on the TARGET, not the file sizes: every file takes whole blocks there,
+# and exFAT blocks are often 128 KB, so a million small files can need ~40% more.
+block=$(stat -f -c %S "$target" 2>/dev/null || echo 4096)
+(( block > 0 )) || block=4096
+need=$(find "$HOME" -xdev \( -path "$HOME/.cache" -o -path "$HOME/.local/share/Trash" -o -path "$HOME/.local/share/roamsa/deep" \) -prune \
+         -o -type f -printf '%s\n' 2>/dev/null \
+       | awk -v b="$block" '{ n += (int(($1 + b - 1) / b) + ($1 == 0)) * b } END { printf "%.0f\n", n + 0 }')
 have=$(df -B1 --output=avail "$target" | tail -1 | tr -d ' ')
-say "Home folder: $(human "$need")   ·   free on $target: $(human "$have")   ·   disk type: $fs"
-(( have > need + ${ROAMSA_BACKUP_SLACK:-1073741824} )) || die "Not enough free space on $target (need $(human "$need") plus 1 GB to spare)."
+say "Home folder needs $(human "$need") on this disk ($(human "$block") blocks)   ·   free: $(human "$have")   ·   disk type: $fs"
+if (( have <= need + ${ROAMSA_BACKUP_SLACK:-1073741824} )); then
+  die "Not enough free space on $target: your home folder needs $(human "$need") there (plus 1 GB to spare). Nothing was copied. Free some space, or pack the folder into one archive (a .tar has no per-file waste)."
+fi
 
 mkdir -p "$dest"
 say "Copying to $dest  (copy only; your originals stay where they are)"
