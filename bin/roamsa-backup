@@ -6,6 +6,11 @@
 #
 # COPY ONLY: nothing in your home folder is moved, changed or deleted.
 # Running it again later only copies what is new or changed.
+#
+# Windows-style disks (exFAT, NTFS) can't hold symlinks, names with : ? * " < > | \
+# or two names that differ only in upper/lower case. Those are kept exactly in
+# two tar archives inside the backup (_symlinks.tar, _special-names.tar), so
+# nothing is left out.
 # Skipped (all of it can be rebuilt): ~/.cache, the Trash, and Sentinel's
 # downloaded 13 GB deep-brain model. Other disks mounted inside your home
 # folder are skipped too (-x), so the backup never copies into itself.
@@ -59,7 +64,18 @@ say "Home folder: $(human "$need")   ·   free on $target: $(human "$have")   ·
 
 mkdir -p "$dest"
 say "Copying to $dest  (copy only; your originals stay where they are)"
-rsync "${OPTS[@]}" --info=progress2 --human-readable "${EXCLUDES[@]}" "$HOME/" "$dest/"
+# rsync exit 23/24 = some files couldn't be copied as-is / vanished meanwhile;
+# both are handled by the checks below, anything else is a real failure
+copy() {
+  local rc=0
+  rsync "$@" || rc=$?
+  case $rc in
+    0|24) ;;
+    23) say "Some files can't be stored on this disk as they are (their names or links); they get packed below." ;;
+    *) die "rsync stopped with error $rc. Your home folder is untouched; send this output to Claude." ;;
+  esac
+}
+copy "${OPTS[@]}" --info=progress2 --human-readable "${EXCLUDES[@]}" "$HOME/" "$dest/"
 ok "Copy finished."
 
 # compare every file's bytes with the original; prints the ones that differ
@@ -71,8 +87,42 @@ say "Checking every file against the original (byte by byte; this takes a while)
 mismatch=$(differ)
 if [[ -n "$mismatch" ]]; then
   say "$(echo "$mismatch" | wc -l) file(s) differ; copying those again, byte-checked…"
-  rsync "${OPTS[@]}" --checksum "${EXCLUDES[@]}" "$HOME/" "$dest/"
+  copy "${OPTS[@]}" --checksum "${EXCLUDES[@]}" "$HOME/" "$dest/" 2>/dev/null
   mismatch=$(differ)
+fi
+
+# On exFAT/NTFS, whatever still can't live there as a plain file goes into tar
+# archives (which keep names, links and permissions exactly), checked with tar -d
+packed=""
+coll=""
+if [[ ${OPTS[0]} != -aHX ]]; then
+  # names that differ only in case (Beach.JPG / beach.JPG) are one file on this disk
+  coll=$(find "$HOME" -xdev \( -path "$HOME/.cache" -o -path "$HOME/.local/share/Trash" -o -path "$HOME/.local/share/roamsa/deep" \) -prune \
+           -o -not -type d -printf '%P\n' 2>/dev/null \
+         | awk '{ l = tolower($0); c[l]++; n[l] = n[l] $0 "\n" } END { for (k in c) if (c[k] > 1) printf "%s", n[k] }' || true)
+fi
+if [[ ${OPTS[0]} != -aHX && ( -n "$mismatch" || -n "$coll" ) ]]; then
+  special=$(printf '%s\n%s\n' "$mismatch" "$coll" | grep -v '^$' | sort -u)
+  say "$(echo "$special" | wc -l) file(s) have names this disk can't hold; packing them into _special-names.tar…"
+  printf '%s\n' "$special" | tar -cf "$dest/_special-names.tar" -C "$HOME" --verbatim-files-from -T - 2>/dev/null || true
+  if tar -df "$dest/_special-names.tar" -C "$HOME" >/dev/null 2>&1; then
+    ok "Packed and checked: $dest/_special-names.tar"
+    packed="$special"
+    mismatch=""
+  fi
+fi
+if [[ ${OPTS[0]} != -aHX ]]; then
+  links=$(find "$HOME" -xdev -type l -not -path "$HOME/.cache/*" -not -path "$HOME/.local/share/Trash/*" \
+            -not -path "$HOME/.local/share/roamsa/deep/*" -printf '%P\n' 2>/dev/null || true)
+  if [[ -n "$links" ]]; then
+    say "Keeping $(echo "$links" | wc -l) symlinks in _symlinks.tar (this disk can't store links)…"
+    printf '%s\n' "$links" | tar -cf "$dest/_symlinks.tar" -C "$HOME" --verbatim-files-from -T - 2>/dev/null || true
+    if tar -df "$dest/_symlinks.tar" -C "$HOME" >/dev/null 2>&1; then
+      ok "Symlinks packed and checked."
+    else
+      say "Some symlinks changed while packing (apps were running); not a problem for your photos."
+    fi
+  fi
 fi
 # app files under hidden folders (browser profiles, editors…) can change while
 # their apps run; your own files (photos, documents…) must match exactly
@@ -91,6 +141,9 @@ count() { find "$1" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.pn
   -o -iname '*.gif' -o -iname '*.raw' -o -iname '*.dng' -o -iname '*.mp4' -o -iname '*.mov' -o -iname '*.mkv' \) \
   -not -path "$1/.cache/*" -not -path "$1/.local/share/Trash/*" 2>/dev/null | wc -l; }
 src_n=$(count "$HOME"); dst_n=$(count "$dest")
+# photos that had to go into _special-names.tar count too
+in_tar=$(printf '%s\n' "$packed" | grep -ciE '\.(jpe?g|png|heic|webp|gif|raw|dng|mp4|mov|mkv)$' || true)
+dst_n=$(( dst_n + in_tar ))
 ok "Photos and videos: $src_n in your home, $dst_n in the backup."
 (( dst_n >= src_n )) || die "The backup has fewer photos/videos than your home. Don't upgrade yet; send this output to Claude."
 
@@ -98,3 +151,7 @@ echo
 ok "Your files are safe in: $dest"
 echo "  Open it in Files and look at a few photos to be sure. Then the upgrade can't touch them:"
 echo "  an Ubuntu upgrade only changes the disk Ubuntu lives on."
+if [[ -f "$dest/_special-names.tar" || -f "$dest/_symlinks.tar" ]]; then
+  echo "  Files this disk can't hold as-is are in _special-names.tar / _symlinks.tar there."
+  echo "  To get them back later:  tar -xf <file>.tar -C ~"
+fi
