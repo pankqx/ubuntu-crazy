@@ -65,9 +65,17 @@ need=$(find "$HOME" -xdev \( -path "$HOME/.cache" -o -path "$HOME/.local/share/T
          -o -type f -printf '%s\n' 2>/dev/null \
        | awk -v b="$block" '{ n += (int(($1 + b - 1) / b) + ($1 == 0)) * b } END { printf "%.0f\n", n + 0 }')
 have=$(df -B1 --output=avail "$target" | tail -1 | tr -d ' ')
-say "Home folder needs $(human "$need") on this disk ($(human "$block") blocks)   ·   free: $(human "$have")   ·   disk type: $fs"
+# resuming? what's already copied doesn't need space again
+already=0
+if [[ -d "$dest" ]]; then
+  already=$(du -s -B1 "$dest" 2>/dev/null | cut -f1)
+  already=${already:-0}
+  say "Resuming: $(human "$already") is already in $dest"
+fi
+need=$(( need > already ? need - already : 0 ))
+say "Still to copy: about $(human "$need") on this disk ($(human "$block") blocks)   ·   free: $(human "$have")   ·   disk type: $fs"
 if (( have <= need + ${ROAMSA_BACKUP_SLACK:-1073741824} )); then
-  die "Not enough free space on $target: your home folder needs $(human "$need") there (plus 1 GB to spare). Nothing was copied. Free some space, or pack the folder into one archive (a .tar has no per-file waste)."
+  die "Not enough free space on $target: the rest of your home folder needs about $(human "$need") there (plus 1 GB to spare). Nothing new was copied. Free some space, or pack the folder into one archive (a .tar has no per-file waste)."
 fi
 
 mkdir -p "$dest"
